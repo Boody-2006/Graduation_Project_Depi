@@ -18,6 +18,9 @@ namespace MediCare.Data.UnitOfWork
 
         /// <summary>Doctor vacations (no slots are offered during a vacation).</summary>
         IGenericRepository<DoctorVacation> DoctorVacations { get; }
+        IMedicalRecordRepository MedicalRecords { get; }
+
+        IPrescriptionRepository Prescriptions { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }

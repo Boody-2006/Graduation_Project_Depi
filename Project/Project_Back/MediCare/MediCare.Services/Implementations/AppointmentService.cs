@@ -149,7 +149,7 @@ namespace MediCare.Services.Implementations
             {
                 await _unitOfWork.SaveChangesAsync();
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException exception) when (IsAppointmentSlotUniqueConstraintViolation(exception))
             {
                 // Safety net: the unique index refused it because someone booked the same slot at the same moment.
                 return AppointmentResult.Failed(SlotTakenMessage);
@@ -266,7 +266,7 @@ namespace MediCare.Services.Implementations
                 // One SaveChanges: either both changes are saved or none.
                 await _unitOfWork.SaveChangesAsync();
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException exception) when (IsAppointmentSlotUniqueConstraintViolation(exception))
             {
                 return AppointmentResult.Failed(SlotTakenMessage);
             }
@@ -323,6 +323,24 @@ namespace MediCare.Services.Implementations
         private const string NotFoundMessage = "Appointment not found / الموعد غير موجود.";
 
         private const string SlotTakenMessage = "This time slot is already booked / هذا الموعد محجوز بالفعل.";
+
+        private static bool IsAppointmentSlotUniqueConstraintViolation(DbUpdateException exception)
+        {
+            const string indexName = "IX_Appointments_DoctorId_AppointmentDate_StartTime";
+
+            for (Exception? current = exception; current != null; current = current.InnerException)
+            {
+                var numberProperty = current.GetType().GetProperty("Number");
+                if (numberProperty?.GetValue(current) is int number &&
+                    (number == 2601 || number == 2627) &&
+                    current.Message.Contains(indexName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         /// <summary>A time range inside one day (used for slots and for booked appointments).</summary>
         private readonly record struct TimeSlot(TimeOnly Start, TimeOnly End);

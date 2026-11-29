@@ -2,6 +2,7 @@ using MediCare.Data;
 using MediCare.Data.Data;
 using MediCare.Data.Entities;
 using MediCare.Data.Repositories;
+using MediCare.Services.Factories;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Data;
@@ -61,6 +62,10 @@ builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
 builder.Services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
 
+// Appointment Engine (Person 4).
+builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -84,7 +89,7 @@ using (var scope = app.Services.CreateScope())
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // The default HSTS value is 30 days; see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 

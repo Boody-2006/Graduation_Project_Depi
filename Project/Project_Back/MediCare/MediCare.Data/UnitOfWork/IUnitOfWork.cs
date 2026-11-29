@@ -1,3 +1,4 @@
+using MediCare.Data.Entities;
 using MediCare.Data.Repositories;
 
 namespace MediCare.Data.UnitOfWork
@@ -12,6 +13,11 @@ namespace MediCare.Data.UnitOfWork
 
         ISpecializationRepository Specializations { get; }
 
+        /// <summary>Doctor working hours (used to generate free slots).</summary>
+        IGenericRepository<DoctorSchedule> DoctorSchedules { get; }
+
+        /// <summary>Doctor vacations (no slots are offered during a vacation).</summary>
+        IGenericRepository<DoctorVacation> DoctorVacations { get; }
         IMedicalRecordRepository MedicalRecords { get; }
 
         IPrescriptionRepository Prescriptions { get; }

@@ -1,4 +1,5 @@
 using MediCare.Data.Data;
+using MediCare.Data.Entities;
 using MediCare.Data.Repositories;
 
 namespace MediCare.Data.UnitOfWork
@@ -13,6 +14,8 @@ namespace MediCare.Data.UnitOfWork
             IPatientRepository patients,
             IAppointmentRepository appointments,
             ISpecializationRepository specializations,
+            IGenericRepository<DoctorSchedule> doctorSchedules,
+            IGenericRepository<DoctorVacation> doctorVacations,
             IMedicalRecordRepository medicalRecords,
             IPrescriptionRepository prescriptions)
         {
@@ -21,20 +24,19 @@ namespace MediCare.Data.UnitOfWork
             Patients = patients;
             Appointments = appointments;
             Specializations = specializations;
+            DoctorSchedules = doctorSchedules;
+            DoctorVacations = doctorVacations;
             MedicalRecords = medicalRecords;
             Prescriptions = prescriptions;
         }
 
         public IDoctorRepository Doctors { get; }
-
         public IPatientRepository Patients { get; }
-
         public IAppointmentRepository Appointments { get; }
-
         public ISpecializationRepository Specializations { get; }
-
+        public IGenericRepository<DoctorSchedule> DoctorSchedules { get; }
+        public IGenericRepository<DoctorVacation> DoctorVacations { get; }
         public IMedicalRecordRepository MedicalRecords { get; }
-
         public IPrescriptionRepository Prescriptions { get; }
 
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

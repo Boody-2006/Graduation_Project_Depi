@@ -1,0 +1,297 @@
+﻿@model List<MediCare.Services.ViewModels.DoctorVacationVM>
+
+@{
+    ViewData["Title"] = "Manage Vacations";
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Manage Vacations</h2>
+            <p class="text-muted">
+                Manage your days off and unavailable dates.
+            </p>
+        </div>
+
+        <a asp-controller="DoctorDashboard"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Add New Vacation</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="DoctorDashboard"
+                  asp-action="AddVacation"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Start Date</label>
+
+                        <input type="date"
+                               name="StartDate"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">End Date</label>
+
+                        <input type="date"
+                               name="EndDate"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Reason (Optional)</label>
+
+                        <input type="text"
+                               name="Reason"
+                               class="form-control"
+                               maxlength="500"
+                               placeholder="e.g. Annual leave" />
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Add Vacation
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Your Vacations</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <h5>No vacations added yet</h5>
+
+                    <p class="text-muted">
+                        Add your unavailable dates to keep your schedule organized.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var vacation in Model.OrderBy(v => v.StartDate))
+                            {
+                                <tr>
+
+                                    <td>
+                                        @vacation.StartDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @vacation.EndDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @(string.IsNullOrWhiteSpace(vacation.Reason)
+                                            ? "No reason provided"
+                                            : vacation.Reason)
+                                    </td>
+
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editVacation-@vacation.Id">
+                                            Edit
+                                        </button>
+
+                                        <form asp-controller="DoctorDashboard"
+                                              asp-action="DeleteVacation"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Delete this vacation?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@vacation.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </button>
+
+                                        </form>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+    @if (Model != null)
+    {
+        @foreach (var vacation in Model)
+        {
+            <div class="modal fade"
+                 id="editVacation-@vacation.Id"
+                 tabindex="-1"
+                 aria-hidden="true">
+
+                <div class="modal-dialog">
+
+                    <div class="modal-content">
+
+                        <form asp-controller="DoctorDashboard"
+                              asp-action="UpdateVacation"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <div class="modal-header">
+
+                                <h5 class="modal-title">
+                                    Edit Vacation
+                                </h5>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close">
+                                </button>
+
+                            </div>
+
+                            <div class="modal-body">
+
+                                <input type="hidden"
+                                       name="Id"
+                                       value="@vacation.Id" />
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Start Date
+                                    </label>
+
+                                    <input type="date"
+                                           name="StartDate"
+                                           value="@vacation.StartDate.ToString("yyyy-MM-dd")"
+                                           class="form-control"
+                                           required />
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        End Date
+                                    </label>
+
+                                    <input type="date"
+                                           name="EndDate"
+                                           value="@vacation.EndDate.ToString("yyyy-MM-dd")"
+                                           class="form-control"
+                                           required />
+
+                                </div>
+
+                                <div class="mb-3">
+
+                                    <label class="form-label">
+                                        Reason (Optional)
+                                    </label>
+
+                                    <input type="text"
+                                           name="Reason"
+                                           value="@vacation.Reason"
+                                           maxlength="500"
+                                           class="form-control" />
+
+                                </div>
+
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    Save Changes
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+    }
+
+</div>

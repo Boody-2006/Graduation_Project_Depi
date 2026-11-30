@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using MediCare.Data.Data;
 using MediCare.Data.Entities;
 
@@ -14,6 +17,8 @@ namespace MediCare.Web.Data
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var dbContext = serviceProvider.GetRequiredService<ApplicationDbContext>();
             var configuration = serviceProvider.GetRequiredService<IConfiguration>();
+            var environment = serviceProvider.GetService<IWebHostEnvironment>();
+            var logger = serviceProvider.GetService<ILoggerFactory>()?.CreateLogger("DbInitializer");
 
             // 1. Apply any pending EF Core Migrations
             await dbContext.Database.MigrateAsync();
@@ -34,7 +39,6 @@ namespace MediCare.Web.Data
 
             if (string.IsNullOrWhiteSpace(adminPassword))
             {
-                var logger = serviceProvider.GetService<ILoggerFactory>()?.CreateLogger("DbInitializer");
                 logger?.LogWarning("Admin account seeding skipped: 'Seed:AdminPassword' configuration is missing or empty. To seed the default administrator account, configure 'Seed:AdminPassword' via User Secrets or Environment Variables.");
                 return;
             }
@@ -76,17 +80,27 @@ namespace MediCare.Web.Data
                     var resetResult = await userManager.ResetPasswordAsync(adminUser, token, adminPassword);
                     if (resetResult.Succeeded)
                     {
-                        var logger = serviceProvider.GetService<ILoggerFactory>()?.CreateLogger("DbInitializer");
                         logger?.LogInformation("Admin password successfully synced with 'Seed:AdminPassword'.");
+                    }
+                    else
+                    {
+                        var errors = string.Join(", ", resetResult.Errors.Select(e => e.Description));
+                        logger?.LogError("Failed to sync admin password with 'Seed:AdminPassword': {Errors}", errors);
                     }
                 }
 
-                // Unlock account if it was locked out from failed attempts
+                // Unlock account if locked out (strictly restricted to Development environment to preserve security in staging/production)
                 if (await userManager.IsLockedOutAsync(adminUser))
                 {
-                    await userManager.SetLockoutEndDateAsync(adminUser, DateTimeOffset.UtcNow);
-                    var logger = serviceProvider.GetService<ILoggerFactory>()?.CreateLogger("DbInitializer");
-                    logger?.LogWarning("Admin account was locked out — lockout lifted automatically on startup.");
+                    if (environment?.IsDevelopment() == true)
+                    {
+                        await userManager.SetLockoutEndDateAsync(adminUser, DateTimeOffset.UtcNow);
+                        logger?.LogWarning("Admin account was locked out — lockout lifted automatically on startup (Development environment only).");
+                    }
+                    else
+                    {
+                        logger?.LogWarning("Admin account is currently locked out. Lockout was NOT lifted automatically because the application is running outside the Development environment.");
+                    }
                 }
 
                 // Ensure Admin role

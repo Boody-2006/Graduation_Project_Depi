@@ -68,6 +68,27 @@ namespace MediCare.Web.Data
             }
             else
             {
+                // Sync password: if the stored hash no longer matches the configured secret,
+                // reset it so the seeder always stays in sync with User Secrets / env vars.
+                if (!await userManager.CheckPasswordAsync(adminUser, adminPassword))
+                {
+                    var token = await userManager.GeneratePasswordResetTokenAsync(adminUser);
+                    var resetResult = await userManager.ResetPasswordAsync(adminUser, token, adminPassword);
+                    if (resetResult.Succeeded)
+                    {
+                        var logger = serviceProvider.GetService<ILoggerFactory>()?.CreateLogger("DbInitializer");
+                        logger?.LogInformation("Admin password successfully synced with 'Seed:AdminPassword'.");
+                    }
+                }
+
+                // Unlock account if it was locked out from failed attempts
+                if (await userManager.IsLockedOutAsync(adminUser))
+                {
+                    await userManager.SetLockoutEndDateAsync(adminUser, DateTimeOffset.UtcNow);
+                    var logger = serviceProvider.GetService<ILoggerFactory>()?.CreateLogger("DbInitializer");
+                    logger?.LogWarning("Admin account was locked out — lockout lifted automatically on startup.");
+                }
+
                 // Ensure Admin role
                 if (!await userManager.IsInRoleAsync(adminUser, "Admin"))
                 {

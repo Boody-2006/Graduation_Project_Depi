@@ -1,11 +1,12 @@
 using MediCare.Data;
 using MediCare.Data.Data;
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
 using MediCare.Services.Factories;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
 using MediCare.Web.Data;
+using MediCare.Web.Hubs;
+using MediCare.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,12 +14,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+    ?? throw new InvalidOperationException(
+        "Connection string 'DefaultConnection' not found.");
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString));
 
-// Register Repositories and UnitOfWork from MediCare.Data
+// Register repositories and Unit of Work from MediCare.Data.
 builder.Services.AddMediCareRepositories();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
@@ -31,7 +33,7 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequiredLength = 6;
     options.User.RequireUniqueEmail = true;
 
-    // Lockout settings against brute force attacks
+    // Lockout settings against brute-force attacks.
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
     options.Lockout.MaxFailedAccessAttempts = 5;
     options.Lockout.AllowedForNewUsers = true;
@@ -52,28 +54,33 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.SlidingExpiration = true;
 });
 
-// Register Authentication & Services (Dependency Injection)
+// Register authentication and application services.
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IDoctorService, DoctorService>();
+builder.Services.AddScoped<IDoctorDashboardService, DoctorDashboardService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IAdminDoctorService, AdminDoctorService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
-builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
-builder.Services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
 
 // Appointment Engine (Person 4).
 builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
+// Notifications.
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<INotificationRealtimeSender, SignalRNotificationSender>();
+builder.Services.AddSignalR();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Seed Roles and Admin account on application startup
+// Seed roles and admin account on application startup.
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+
     try
     {
         await DbInitializer.SeedRolesAndAdminAsync(services);
@@ -81,7 +88,9 @@ using (var scope = app.Services.CreateScope())
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "An error occurred while seeding roles and the default admin account.");
+        logger.LogError(
+            ex,
+            "An error occurred while seeding roles and the default admin account.");
     }
 }
 
@@ -89,7 +98,6 @@ using (var scope = app.Services.CreateScope())
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days; see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -98,6 +106,8 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.MapStaticAssets();
 

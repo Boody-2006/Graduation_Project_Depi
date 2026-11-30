@@ -13,15 +13,23 @@ namespace MediCare.Data.UnitOfWork
 
         ISpecializationRepository Specializations { get; }
 
-        /// <summary>Doctor working hours (used to generate free slots).</summary>
+        /// <summary>
+        /// Doctor working hours (used to generate free slots).
+        /// </summary>
         IGenericRepository<DoctorSchedule> DoctorSchedules { get; }
 
-        /// <summary>Doctor vacations (no slots are offered during a vacation).</summary>
+        /// <summary>
+        /// Doctor vacations (no slots are offered during a vacation).
+        /// </summary>
         IGenericRepository<DoctorVacation> DoctorVacations { get; }
+
         IMedicalRecordRepository MedicalRecords { get; }
 
         IPrescriptionRepository Prescriptions { get; }
 
-        Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+        INotificationRepository Notifications { get; }
+
+        Task<int> SaveChangesAsync(
+            CancellationToken cancellationToken = default);
     }
 }

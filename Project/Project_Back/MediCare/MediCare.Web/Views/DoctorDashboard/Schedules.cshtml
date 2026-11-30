@@ -1,0 +1,343 @@
+﻿@model List<MediCare.Services.ViewModels.DoctorScheduleVM>
+
+@{
+    ViewData["Title"] = "Manage Working Hours";
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Manage Working Hours</h2>
+            <p class="text-muted">
+                Set your available days, working hours, and appointment duration.
+            </p>
+        </div>
+
+        <a asp-controller="DoctorDashboard"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Add Working Hours</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-controller="DoctorDashboard"
+                  asp-action="AddSchedule"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+
+                    <div class="col-md-3">
+                        <label class="form-label">Day</label>
+
+                        <select name="DayOfWeek"
+                                class="form-select"
+                                required>
+                            @foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
+                            {
+                                <option value="@day">@day</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Start Time</label>
+
+                        <input type="time"
+                               name="StartTime"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">End Time</label>
+
+                        <input type="time"
+                               name="EndTime"
+                               class="form-control"
+                               required />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Slot Duration</label>
+
+                        <select name="SlotMinutes"
+                                class="form-select"
+                                required>
+                            <option value="15">15 Minutes</option>
+                            <option value="20">20 Minutes</option>
+                            <option value="30" selected>30 Minutes</option>
+                            <option value="45">45 Minutes</option>
+                            <option value="60">60 Minutes</option>
+                        </select>
+                    </div>
+
+                    <input type="hidden"
+                           name="IsActive"
+                           value="true" />
+
+                    <div class="col-12">
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Add Schedule
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Your Weekly Schedule</h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <h5>No working hours added yet</h5>
+                    <p class="text-muted">
+                        Add your first schedule to start managing appointments.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Start</th>
+                                <th>End</th>
+                                <th>Slot</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var schedule in Model.OrderBy(s => s.DayOfWeek).ThenBy(s => s.StartTime))
+                            {
+                                <tr>
+                                    <td>@schedule.DayOfWeek</td>
+
+                                    <td>
+                                        @schedule.StartTime.ToString(@"hh\:mm")
+                                    </td>
+
+                                    <td>
+                                        @schedule.EndTime.ToString(@"hh\:mm")
+                                    </td>
+
+                                    <td>
+                                        @schedule.SlotMinutes min
+                                    </td>
+
+                                    <td>
+                                        @if (schedule.IsActive)
+                                        {
+                                            <span class="badge bg-success">
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editSchedule-@schedule.Id">
+                                            Edit
+                                        </button>
+
+                                        <form asp-controller="DoctorDashboard"
+                                              asp-action="DeleteSchedule"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Delete this schedule?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@schedule.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+
+    @if (Model != null)
+    {
+        @foreach (var schedule in Model)
+        {
+            <div class="modal fade"
+                 id="editSchedule-@schedule.Id"
+                 tabindex="-1"
+                 aria-hidden="true">
+
+                <div class="modal-dialog">
+                    <div class="modal-content">
+
+                        <form asp-controller="DoctorDashboard"
+                              asp-action="UpdateSchedule"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <div class="modal-header">
+                                <h5 class="modal-title">Edit Schedule</h5>
+
+                                <button type="button"
+                                        class="btn-close"
+                                        data-bs-dismiss="modal">
+                                </button>
+                            </div>
+
+                            <div class="modal-body">
+
+                                <input type="hidden"
+                                       name="Id"
+                                       value="@schedule.Id" />
+
+                                <div class="mb-3">
+                                    <label class="form-label">Day</label>
+
+                                    <select name="DayOfWeek"
+                                            class="form-select">
+
+                                        @foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
+                                        {
+                                            if (day == schedule.DayOfWeek)
+                                            {
+                                                <option value="@day" selected>@day</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@day">@day</option>
+                                            }
+                                        }
+
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Start Time</label>
+
+                                    <input type="time"
+                                           name="StartTime"
+                                           value="@schedule.StartTime.ToString(@"hh\:mm")"
+                                           class="form-control"
+                                           required />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">End Time</label>
+
+                                    <input type="time"
+                                           name="EndTime"
+                                           value="@schedule.EndTime.ToString(@"hh\:mm")"
+                                           class="form-control"
+                                           required />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Slot Duration</label>
+
+                                    <input type="number"
+                                           name="SlotMinutes"
+                                           value="@schedule.SlotMinutes"
+                                           min="5"
+                                           max="120"
+                                           class="form-control"
+                                           required />
+                                </div>
+
+                                <div class="form-check">
+                                    <input type="checkbox"
+                                           name="IsActive"
+                                           value="true"
+                                           class="form-check-input"
+                                           checked="@schedule.IsActive" />
+
+                                    <label class="form-check-label">
+                                        Active
+                                    </label>
+                                </div>
+
+                            </div>
+
+                            <div class="modal-footer">
+
+                                <button type="button"
+                                        class="btn btn-secondary"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <button type="submit"
+                                        class="btn btn-primary">
+                                    Save Changes
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+</div>

@@ -35,6 +35,13 @@ namespace MediCare.Data.Data
 
         public DbSet<PrescriptionItem> PrescriptionItems { get; set; }
 
+        public DbSet<Notification> Notifications { get; set; }
+
+        public DbSet<MriScan> MriScans { get; set; }
+
+        public DbSet<MriAnalysis> MriAnalyses { get; set; }
+
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
@@ -68,6 +75,42 @@ namespace MediCare.Data.Data
             modelBuilder.Entity<ApplicationUser>()
                 .Property(u => u.IsActive)
                 .HasDefaultValue(true);
+
+            modelBuilder.Entity<MriScan>()
+                .HasOne(m => m.MedicalRecord)
+                .WithMany()
+                .HasForeignKey(m => m.MedicalRecordId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<MriScan>()
+                .HasOne(m => m.Patient)
+                .WithMany()
+                .HasForeignKey(m => m.PatientId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<MriScan>()
+                .HasOne(m => m.Doctor)
+                .WithMany()
+                .HasForeignKey(m => m.DoctorId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<MriAnalysis>()
+                .HasOne(a => a.MriScan)
+                .WithMany(m => m.Analyses)
+                .HasForeignKey(a => a.MriScanId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<MriAnalysis>()
+                .HasOne(a => a.ReviewedByDoctor)
+                .WithMany()
+                .HasForeignKey(a => a.ReviewedByDoctorId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.User)
+                .WithMany(u => u.Notifications)
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
         }
     }
 }

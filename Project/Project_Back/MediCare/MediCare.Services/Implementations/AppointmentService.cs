@@ -4,6 +4,7 @@ using MediCare.Services.Factories;
 using MediCare.Services.Interfaces;
 using MediCare.Services.ViewModels;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace MediCare.Services.Implementations
 {
@@ -34,11 +35,19 @@ namespace MediCare.Services.Implementations
 
         private readonly IUnitOfWork _unitOfWork;
         private readonly IAppointmentFactory _appointmentFactory;
+        private readonly INotificationService? _notificationService;
+        private readonly ILogger<AppointmentService>? _logger;
 
-        public AppointmentService(IUnitOfWork unitOfWork, IAppointmentFactory appointmentFactory)
+        public AppointmentService(
+            IUnitOfWork unitOfWork,
+            IAppointmentFactory appointmentFactory,
+            INotificationService? notificationService = null,
+            ILogger<AppointmentService>? logger = null)
         {
             _unitOfWork = unitOfWork;
             _appointmentFactory = appointmentFactory;
+            _notificationService = notificationService;
+            _logger = logger;
         }
 
         // =====================================================
@@ -155,6 +164,11 @@ namespace MediCare.Services.Implementations
                 return AppointmentResult.Failed(SlotTakenMessage);
             }
 
+            await NotifyAppointmentSafelyAsync(
+                appointment.Id,
+                doctor.Id,
+                AppointmentNotificationEventType.Booked);
+
             return AppointmentResult.Success(appointment.Id);
         }
 
@@ -205,6 +219,15 @@ namespace MediCare.Services.Implementations
 
             await _unitOfWork.Appointments.UpdateAsync(appointment);
             await _unitOfWork.SaveChangesAsync();
+
+            var recipientId = appointment.DoctorId == userId
+                ? appointment.PatientId
+                : appointment.DoctorId;
+            await NotifyAppointmentSafelyAsync(
+                appointment.Id,
+                recipientId,
+                AppointmentNotificationEventType.Cancelled,
+                appointment.CancelReason);
 
             return AppointmentResult.Success(appointment.Id);
         }
@@ -270,6 +293,13 @@ namespace MediCare.Services.Implementations
             {
                 return AppointmentResult.Failed(SlotTakenMessage);
             }
+
+            await NotifyAppointmentSafelyAsync(
+                newAppointment.Id,
+                doctor.Id,
+                AppointmentNotificationEventType.Rescheduled,
+                previousAppointmentDate: oldAppointment.AppointmentDate,
+                previousStartTime: oldAppointment.StartTime);
 
             return AppointmentResult.Success(newAppointment.Id);
         }
@@ -378,7 +408,73 @@ namespace MediCare.Services.Implementations
             await _unitOfWork.Appointments.UpdateAsync(appointment);
             await _unitOfWork.SaveChangesAsync();
 
+            if (newStatus == AppointmentStatus.Confirmed)
+            {
+                await NotifyAppointmentSafelyAsync(
+                    appointment.Id,
+                    appointment.PatientId,
+                    AppointmentNotificationEventType.Confirmed);
+            }
+            else if (newStatus == AppointmentStatus.Rejected)
+            {
+                await NotifyAppointmentSafelyAsync(
+                    appointment.Id,
+                    appointment.PatientId,
+                    AppointmentNotificationEventType.Rejected,
+                    reason);
+            }
+
             return AppointmentResult.Success(appointment.Id);
+        }
+
+        private async Task NotifyAppointmentSafelyAsync(
+            int appointmentId,
+            string recipientUserId,
+            AppointmentNotificationEventType eventType,
+            string? reason = null,
+            DateTime? previousAppointmentDate = null,
+            TimeOnly? previousStartTime = null)
+        {
+            if (_notificationService == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var appointment = await _unitOfWork.Appointments.GetByIdWithDetailsAsync(appointmentId);
+                if (appointment == null)
+                {
+                    _logger?.LogWarning(
+                        "Could not create {EventType} notification because appointment {AppointmentId} was not found.",
+                        eventType,
+                        appointmentId);
+                    return;
+                }
+
+                await _notificationService.NotifyAppointmentEventAsync(new AppointmentNotificationRequest
+                {
+                    RecipientUserId = recipientUserId,
+                    AppointmentId = appointmentId,
+                    EventType = eventType,
+                    PatientName = $"{appointment.Patient.User.FirstName} {appointment.Patient.User.LastName}".Trim(),
+                    DoctorName = $"{appointment.Doctor.User.FirstName} {appointment.Doctor.User.LastName}".Trim(),
+                    AppointmentDate = appointment.AppointmentDate,
+                    StartTime = appointment.StartTime.ToTimeSpan(),
+                    Reason = reason,
+                    PreviousAppointmentDate = previousAppointmentDate,
+                    PreviousStartTime = previousStartTime?.ToTimeSpan()
+                });
+            }
+            catch (Exception exception)
+            {
+                // The appointment has already been committed; notification delivery must not change its result.
+                _logger?.LogWarning(
+                    exception,
+                    "Failed to send {EventType} notification for appointment {AppointmentId}.",
+                    eventType,
+                    appointmentId);
+            }
         }
 
         private static bool CanChangeStatus(string from, string to)

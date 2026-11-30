@@ -342,6 +342,139 @@ namespace MediCare.Data.Migrations
                     b.ToTable("MedicalRecords");
                 });
 
+            modelBuilder.Entity("MediCare.Data.Entities.MriAnalysis", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AnalyzedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ClassScores")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Confidence")
+                        .HasColumnType("float");
+
+                    b.Property<string>("DoctorNotes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HeatmapPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ModelVersion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MriScanId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PredictedClass")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReviewStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReviewedByDoctorId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MriScanId");
+
+                    b.HasIndex("ReviewedByDoctorId");
+
+                    b.ToTable("MriAnalyses");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.MriScan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DoctorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("MedicalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PatientId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("MedicalRecordId");
+
+                    b.HasIndex("PatientId");
+
+                    b.ToTable("MriScans");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("MediCare.Data.Entities.Patient", b =>
                 {
                     b.Property<string>("Id")
@@ -750,6 +883,62 @@ namespace MediCare.Data.Migrations
                     b.Navigation("Appointment");
                 });
 
+            modelBuilder.Entity("MediCare.Data.Entities.MriAnalysis", b =>
+                {
+                    b.HasOne("MediCare.Data.Entities.MriScan", "MriScan")
+                        .WithMany("Analyses")
+                        .HasForeignKey("MriScanId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MediCare.Data.Entities.Doctor", "ReviewedByDoctor")
+                        .WithMany()
+                        .HasForeignKey("ReviewedByDoctorId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("MriScan");
+
+                    b.Navigation("ReviewedByDoctor");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.MriScan", b =>
+                {
+                    b.HasOne("MediCare.Data.Entities.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MediCare.Data.Entities.MedicalRecord", "MedicalRecord")
+                        .WithMany()
+                        .HasForeignKey("MedicalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("MediCare.Data.Entities.Patient", "Patient")
+                        .WithMany()
+                        .HasForeignKey("PatientId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("MedicalRecord");
+
+                    b.Navigation("Patient");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.Notification", b =>
+                {
+                    b.HasOne("MediCare.Data.Entities.ApplicationUser", "User")
+                        .WithMany("Notifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("MediCare.Data.Entities.Patient", b =>
                 {
                     b.HasOne("MediCare.Data.Entities.ApplicationUser", "User")
@@ -840,6 +1029,8 @@ namespace MediCare.Data.Migrations
 
                     b.Navigation("Doctor");
 
+                    b.Navigation("Notifications");
+
                     b.Navigation("Patient");
                 });
 
@@ -863,6 +1054,11 @@ namespace MediCare.Data.Migrations
             modelBuilder.Entity("MediCare.Data.Entities.MedicalRecord", b =>
                 {
                     b.Navigation("Prescription");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.MriScan", b =>
+                {
+                    b.Navigation("Analyses");
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.Patient", b =>

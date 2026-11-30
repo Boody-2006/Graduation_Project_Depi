@@ -383,7 +383,18 @@ namespace MediCare.Services.Implementations
 
         private static bool CanChangeStatus(string from, string to)
         {
-            return AllowedTransitions.TryGetValue(from, out var allowed) && allowed.Contains(to);
+            if (string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to))
+                return false;
+
+            return AllowedTransitions.Any(transition =>
+                string.Equals(
+                    transition.Key,
+                    from,
+                    StringComparison.OrdinalIgnoreCase)
+                &&
+                transition.Value.Contains(
+                    to,
+                    StringComparer.OrdinalIgnoreCase));
         }
 
         /// <summary>

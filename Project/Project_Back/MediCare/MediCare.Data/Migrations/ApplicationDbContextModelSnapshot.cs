@@ -443,9 +443,6 @@ namespace MediCare.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ApplicationUserId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<int?>("AppointmentId")
                         .HasColumnType("int");
 
@@ -472,8 +469,6 @@ namespace MediCare.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ApplicationUserId");
 
                     b.HasIndex("UserId");
 
@@ -935,15 +930,13 @@ namespace MediCare.Data.Migrations
 
             modelBuilder.Entity("MediCare.Data.Entities.Notification", b =>
                 {
-                    b.HasOne("MediCare.Data.Entities.ApplicationUser", null)
+                    b.HasOne("MediCare.Data.Entities.ApplicationUser", "User")
                         .WithMany("Notifications")
-                        .HasForeignKey("ApplicationUserId");
-
-                    b.HasOne("MediCare.Data.Entities.ApplicationUser", null)
-                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.Patient", b =>

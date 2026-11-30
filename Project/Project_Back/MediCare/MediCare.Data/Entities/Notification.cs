@@ -21,5 +21,7 @@ namespace MediCare.Data.Entities
         public DateTime CreatedAt { get; set; }
 
         public int? AppointmentId { get; set; }
+
+        public ApplicationUser User { get; set; } = null!;
     }
 }

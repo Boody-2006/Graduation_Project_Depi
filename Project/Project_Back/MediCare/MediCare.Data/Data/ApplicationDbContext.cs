@@ -107,8 +107,8 @@ namespace MediCare.Data.Data
                 .OnDelete(DeleteBehavior.NoAction);
 
             modelBuilder.Entity<Notification>()
-                .HasOne<ApplicationUser>()
-                .WithMany()
+                .HasOne(n => n.User)
+                .WithMany(u => u.Notifications)
                 .HasForeignKey(n => n.UserId)
                 .OnDelete(DeleteBehavior.NoAction);
         }

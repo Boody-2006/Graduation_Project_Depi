@@ -4,6 +4,7 @@ namespace MediCare.Services.Interfaces
 {
     public interface IDoctorDashboardService
     {
+        // Doctor Schedules
         Task<List<DoctorScheduleVM>> GetSchedulesAsync(string doctorId);
 
         Task<DoctorScheduleVM?> GetScheduleByIdAsync(int scheduleId, string doctorId);
@@ -14,6 +15,7 @@ namespace MediCare.Services.Interfaces
 
         Task<bool> DeleteScheduleAsync(int scheduleId, string doctorId);
 
+        // Doctor Vacations
         Task<List<DoctorVacationVM>> GetVacationsAsync(string doctorId);
 
         Task<DoctorVacationVM?> GetVacationByIdAsync(int vacationId, string doctorId);
@@ -23,5 +25,8 @@ namespace MediCare.Services.Interfaces
         Task<bool> UpdateVacationAsync(string doctorId, DoctorVacationVM model);
 
         Task<bool> DeleteVacationAsync(int vacationId, string doctorId);
+
+        // Upcoming Confirmed Appointments
+        Task<List<AppointmentVM>> GetUpcomingAppointmentsAsync(string doctorId);
     }
 }

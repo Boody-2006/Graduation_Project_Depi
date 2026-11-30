@@ -14,6 +14,63 @@ namespace MediCare.Services.Implementations
             _unitOfWork = unitOfWork;
         }
 
+        // ==========================================
+        // Upcoming Confirmed Appointments
+        // ==========================================
+
+        public async Task<List<AppointmentVM>> GetUpcomingAppointmentsAsync(
+            string doctorId)
+        {
+            if (string.IsNullOrWhiteSpace(doctorId))
+                return new List<AppointmentVM>();
+
+            var appointments = await _unitOfWork.Appointments
+                .GetByDoctorAsync(doctorId);
+
+            var now = DateTime.Now;
+            var currentTime = TimeOnly.FromDateTime(now);
+
+            return appointments
+                .Where(a =>
+                    string.Equals(
+                        a.Status,
+                        "Confirmed",
+                        StringComparison.OrdinalIgnoreCase)
+                    &&
+                    (
+                        a.AppointmentDate.Date > now.Date
+                        ||
+                        (
+                            a.AppointmentDate.Date == now.Date
+                            && a.StartTime >= currentTime
+                        )
+                    )
+                )
+                .OrderBy(a => a.AppointmentDate)
+                .ThenBy(a => a.StartTime)
+                .Select(a => new AppointmentVM
+                {
+                    Id = a.Id,
+                    DoctorId = a.DoctorId,
+                    PatientId = a.PatientId,
+
+                    PatientName = a.Patient?.User != null
+                        ? $"{a.Patient.User.FirstName} {a.Patient.User.LastName}"
+                        : "Unknown Patient",
+
+                    AppointmentDate = a.AppointmentDate,
+                    StartTime = a.StartTime,
+                    Status = a.Status,
+                    Type = a.Type,
+                    Fee = a.Fee
+                })
+                .ToList();
+        }
+
+        // ==========================================
+        // Appointment Protection
+        // ==========================================
+
         private async Task<bool> HasUpcomingAppointmentsAsync(
             string doctorId,
             DateOnly? startDate = null,
@@ -27,12 +84,19 @@ namespace MediCare.Services.Implementations
             };
 
             var appointments = await _unitOfWork.Appointments
-                .GetByDoctorAsync(doctorId, activeStatuses);
+                .GetByDoctorAsync(doctorId);
 
             var today = DateOnly.FromDateTime(DateTime.Today);
 
             return appointments.Any(appointment =>
             {
+                if (!activeStatuses.Contains(
+                    appointment.Status,
+                    StringComparer.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
                 var appointmentDate =
                     DateOnly.FromDateTime(appointment.AppointmentDate);
 
@@ -54,6 +118,10 @@ namespace MediCare.Services.Implementations
                 return true;
             });
         }
+
+        // ==========================================
+        // Doctor Schedules
+        // ==========================================
 
         public async Task<List<DoctorScheduleVM>> GetSchedulesAsync(
             string doctorId)
@@ -248,6 +316,10 @@ namespace MediCare.Services.Implementations
 
             return true;
         }
+
+        // ==========================================
+        // Doctor Vacations
+        // ==========================================
 
         public async Task<List<DoctorVacationVM>> GetVacationsAsync(
             string doctorId)

@@ -22,6 +22,11 @@ namespace MediCare.Web.Controllers
             _currentUserService = currentUserService;
         }
 
+        // ==========================================
+        // Doctor Dashboard
+        // ==========================================
+
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var doctorId = _currentUserService.UserId;
@@ -35,11 +40,18 @@ namespace MediCare.Web.Controllers
                     .GetTodayAppointmentsAsync(doctorId),
 
                 PendingRequests = await _appointmentService
-                    .GetPendingRequestsAsync(doctorId)
+                    .GetPendingRequestsAsync(doctorId),
+
+                UpcomingAppointments = await _dashboardService
+                    .GetUpcomingAppointmentsAsync(doctorId)
             };
 
             return View(model);
         }
+
+        // ==========================================
+        // Doctor Schedules
+        // ==========================================
 
         [HttpGet]
         public async Task<IActionResult> Schedules()
@@ -134,6 +146,10 @@ namespace MediCare.Web.Controllers
             return RedirectToAction(nameof(Schedules));
         }
 
+        // ==========================================
+        // Doctor Vacations
+        // ==========================================
+
         [HttpGet]
         public async Task<IActionResult> Vacations()
         {
@@ -226,6 +242,11 @@ namespace MediCare.Web.Controllers
 
             return RedirectToAction(nameof(Vacations));
         }
+
+        // ==========================================
+        // Accept Appointment
+        // ==========================================
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AcceptAppointment(int appointmentId)
@@ -256,6 +277,10 @@ namespace MediCare.Web.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        // ==========================================
+        // Reject Appointment
+        // ==========================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -308,6 +333,10 @@ namespace MediCare.Web.Controllers
 
             return RedirectToAction(nameof(Index));
         }
+
+        // ==========================================
+        // Complete Appointment
+        // ==========================================
 
         [HttpPost]
         [ValidateAntiForgeryToken]

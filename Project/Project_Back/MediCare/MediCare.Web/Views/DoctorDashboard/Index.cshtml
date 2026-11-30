@@ -6,15 +6,22 @@
 
 <div class="container py-5">
 
+    @* ==========================================
+       Dashboard Header
+       ========================================== *@
+
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
         <div>
             <h2 class="fw-bold mb-2">Doctor Dashboard</h2>
+
             <p class="text-muted mb-0">
                 Manage your appointments, working hours, and vacations.
             </p>
         </div>
 
         <div class="d-flex flex-wrap gap-2">
+
             <a asp-controller="DoctorDashboard"
                asp-action="Schedules"
                class="btn btn-primary">
@@ -26,12 +33,19 @@
                class="btn btn-outline-primary">
                 Manage Vacations
             </a>
+
         </div>
+
     </div>
+
+    @* ==========================================
+       Success and Error Messages
+       ========================================== *@
 
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
+
             @TempData["SuccessMessage"]
 
             <button type="button"
@@ -39,12 +53,14 @@
                     data-bs-dismiss="alert"
                     aria-label="Close">
             </button>
+
         </div>
     }
 
     @if (TempData["ErrorMessage"] != null)
     {
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
+
             @TempData["ErrorMessage"]
 
             <button type="button"
@@ -52,15 +68,26 @@
                     data-bs-dismiss="alert"
                     aria-label="Close">
             </button>
+
         </div>
     }
 
+    @* ==========================================
+       Dashboard Statistics
+       ========================================== *@
+
     <div class="row g-4 mb-5">
 
-        <div class="col-md-6">
+        @* Today's Appointments Count *@
+
+        <div class="col-md-4">
+
             <div class="card shadow-sm border-0 h-100">
+
                 <div class="card-body p-4">
+
                     <div class="d-flex justify-content-between align-items-center">
+
                         <div>
                             <h6 class="text-muted mb-3">
                                 Today's Appointments
@@ -74,19 +101,65 @@
                         <div class="bg-primary bg-opacity-10 rounded-circle p-3">
                             <span class="fs-3 text-primary">📅</span>
                         </div>
+
                     </div>
 
                     <p class="text-muted mt-3 mb-0">
                         Your scheduled visits for today.
                     </p>
+
                 </div>
+
             </div>
+
         </div>
 
-        <div class="col-md-6">
+        @* Upcoming Appointments Count *@
+
+        <div class="col-md-4">
+
             <div class="card shadow-sm border-0 h-100">
+
                 <div class="card-body p-4">
+
                     <div class="d-flex justify-content-between align-items-center">
+
+                        <div>
+                            <h6 class="text-muted mb-3">
+                                Upcoming Appointments
+                            </h6>
+
+                            <h2 class="fw-bold text-success mb-0">
+                                @Model.UpcomingAppointmentsCount
+                            </h2>
+                        </div>
+
+                        <div class="bg-success bg-opacity-10 rounded-circle p-3">
+                            <span class="fs-3 text-success">📆</span>
+                        </div>
+
+                    </div>
+
+                    <p class="text-muted mt-3 mb-0">
+                        Your upcoming confirmed appointments.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        @* Pending Requests Count *@
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body p-4">
+
+                    <div class="d-flex justify-content-between align-items-center">
+
                         <div>
                             <h6 class="text-muted mb-3">
                                 Pending Requests
@@ -100,23 +173,33 @@
                         <div class="bg-warning bg-opacity-10 rounded-circle p-3">
                             <span class="fs-3">⏳</span>
                         </div>
+
                     </div>
 
                     <p class="text-muted mt-3 mb-0">
                         Appointment requests waiting for your decision.
                     </p>
+
                 </div>
+
             </div>
+
         </div>
 
     </div>
 
+    @* ==========================================
+       Today's Appointments
+       ========================================== *@
+
     <div class="card shadow-sm border-0 mb-5">
 
         <div class="card-header bg-white py-3">
+
             <h5 class="fw-bold mb-0">
                 Today's Appointments
             </h5>
+
         </div>
 
         <div class="card-body">
@@ -138,19 +221,21 @@
                         </thead>
 
                         <tbody>
+
                             @foreach (var appointment in Model.TodayAppointments)
                             {
                                 <tr>
+
                                     <td class="fw-semibold">
                                         @appointment.PatientName
                                     </td>
 
                                     <td>
-                                        @appointment.AppointmentDate.ToShortDateString()
+                                        @appointment.AppointmentDate.ToString("dd MMM yyyy")
                                     </td>
 
                                     <td>
-                                        @appointment.StartTime
+                                        @appointment.StartTime.ToString("hh:mm tt")
                                     </td>
 
                                     <td>
@@ -160,6 +245,7 @@
                                     </td>
 
                                     <td>
+
                                         @if (string.Equals(
                                             appointment.Status,
                                             "Confirmed",
@@ -181,23 +267,29 @@
                                                         class="btn btn-sm btn-success">
                                                     Complete
                                                 </button>
+
                                             </form>
                                         }
                                         else
                                         {
                                             <span class="text-muted">—</span>
                                         }
+
                                     </td>
+
                                 </tr>
                             }
+
                         </tbody>
 
                     </table>
+
                 </div>
             }
             else
             {
                 <div class="text-center py-5">
+
                     <div class="fs-1 mb-3">📅</div>
 
                     <h5>No Appointments Today</h5>
@@ -205,18 +297,120 @@
                     <p class="text-muted mb-0">
                         You don't have any scheduled appointments for today.
                     </p>
+
                 </div>
             }
 
         </div>
+
     </div>
+
+    @* ==========================================
+       Upcoming Confirmed Appointments
+       ========================================== *@
+
+    <div class="card shadow-sm border-0 mb-5">
+
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+
+            <h5 class="fw-bold mb-0">
+                Upcoming Appointments
+            </h5>
+
+            <span class="badge bg-primary rounded-pill">
+                @Model.UpcomingAppointmentsCount
+            </span>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.UpcomingAppointments != null && Model.UpcomingAppointments.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Patient</th>
+                                <th>Appointment Date</th>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var appointment in Model.UpcomingAppointments)
+                            {
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        @appointment.PatientName
+                                    </td>
+
+                                    <td>
+                                        @appointment.AppointmentDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @appointment.StartTime.ToString("hh:mm tt")
+                                    </td>
+
+                                    <td>
+                                        @appointment.Type
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-success">
+                                            @appointment.Status
+                                        </span>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+
+                    <div class="fs-1 mb-3">
+                        📆
+                    </div>
+
+                    <h5>No Upcoming Appointments</h5>
+
+                    <p class="text-muted mb-0">
+                        You don't have any upcoming confirmed appointments.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    @* ==========================================
+       Pending Appointment Requests
+       ========================================== *@
 
     <div class="card shadow-sm border-0">
 
         <div class="card-header bg-white py-3">
+
             <h5 class="fw-bold mb-0">
                 Pending Appointment Requests
             </h5>
+
         </div>
 
         <div class="card-body">
@@ -228,6 +422,7 @@
                     <table class="table table-hover align-middle">
 
                         <thead class="table-light">
+
                             <tr>
                                 <th>Patient</th>
                                 <th>Date</th>
@@ -235,22 +430,25 @@
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
+
                             @foreach (var appointment in Model.PendingRequests)
                             {
                                 <tr>
+
                                     <td class="fw-semibold">
                                         @appointment.PatientName
                                     </td>
 
                                     <td>
-                                        @appointment.AppointmentDate.ToShortDateString()
+                                        @appointment.AppointmentDate.ToString("dd MMM yyyy")
                                     </td>
 
                                     <td>
-                                        @appointment.StartTime
+                                        @appointment.StartTime.ToString("hh:mm tt")
                                     </td>
 
                                     <td>
@@ -260,6 +458,7 @@
                                     </td>
 
                                     <td>
+
                                         @if (string.Equals(
                                             appointment.Status,
                                             "Pending",
@@ -281,6 +480,7 @@
                                                             class="btn btn-sm btn-success">
                                                         Accept
                                                     </button>
+
                                                 </form>
 
                                                 <button type="button"
@@ -296,17 +496,22 @@
                                         {
                                             <span class="text-muted">—</span>
                                         }
+
                                     </td>
+
                                 </tr>
                             }
+
                         </tbody>
 
                     </table>
+
                 </div>
             }
             else
             {
                 <div class="text-center py-5">
+
                     <div class="fs-1 mb-3">✅</div>
 
                     <h5>No Pending Requests</h5>
@@ -314,11 +519,17 @@
                     <p class="text-muted mb-0">
                         All appointment requests have been handled.
                     </p>
+
                 </div>
             }
 
         </div>
+
     </div>
+
+    @* ==========================================
+       Reject Appointment Modals
+       ========================================== *@
 
     @if (Model.PendingRequests != null)
     {
@@ -331,6 +542,7 @@
                  aria-hidden="true">
 
                 <div class="modal-dialog">
+
                     <div class="modal-content">
 
                         <form asp-controller="DoctorDashboard"
@@ -340,6 +552,7 @@
                             @Html.AntiForgeryToken()
 
                             <div class="modal-header">
+
                                 <h5 class="modal-title"
                                     id="rejectTitle-@appointment.Id">
                                     Reject Appointment
@@ -350,6 +563,7 @@
                                         data-bs-dismiss="modal"
                                         aria-label="Close">
                                 </button>
+
                             </div>
 
                             <div class="modal-body">
@@ -364,6 +578,7 @@
                                 </p>
 
                                 <div class="mb-3">
+
                                     <label class="form-label">
                                         Rejection Reason
                                     </label>
@@ -374,11 +589,13 @@
                                               maxlength="500"
                                               required
                                               placeholder="Explain why this appointment is rejected"></textarea>
+
                                 </div>
 
                             </div>
 
                             <div class="modal-footer">
+
                                 <button type="button"
                                         class="btn btn-secondary"
                                         data-bs-dismiss="modal">
@@ -389,12 +606,15 @@
                                         class="btn btn-danger">
                                     Confirm Rejection
                                 </button>
+
                             </div>
 
                         </form>
 
                     </div>
+
                 </div>
+
             </div>
         }
     }

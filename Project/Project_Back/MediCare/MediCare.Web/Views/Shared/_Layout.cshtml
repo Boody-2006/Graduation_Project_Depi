@@ -37,6 +37,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/medicare.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/medicare-pro.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/notifications.css" asp-append-version="true" />
 
     <script>
         // Hide broken images so their fallback is displayed.
@@ -118,6 +119,28 @@
                     </a>
                 }
             </nav>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="notification-area" id="notificationArea">
+                    <button type="button"
+                            id="notificationBell"
+                            aria-label="Notifications"
+                            aria-expanded="false">
+                        <span aria-hidden="true">🔔</span>
+                        <span id="notificationUnreadCount" hidden>0</span>
+                    </button>
+
+                    <div id="notificationPanel" hidden>
+                        <strong>Notifications</strong>
+                        <div id="notificationList">
+                            <p>Loading notifications...</p>
+                        </div>
+                    </div>
+
+                    @Html.AntiForgeryToken()
+                </div>
+            }
 
             @* Authentication links *@
             <partial name="_LoginPartial" />
@@ -219,6 +242,12 @@
     {
         <script src="~/lib/jquery/dist/jquery.min.js"></script>
         <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    }
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
+        <script src="~/js/notifications.js" asp-append-version="true"></script>
     }
 
     @* Optional page-specific scripts *@

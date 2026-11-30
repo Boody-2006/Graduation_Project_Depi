@@ -1,0 +1,95 @@
+﻿@model MriScanDetailsVM
+@{
+    ViewData["Title"] = "MRI Scan";
+    var badge = Model.ReviewStatus == "Verified" ? "bg-success"
+              : Model.ReviewStatus == "Corrected" ? "bg-warning text-dark"
+              : "bg-secondary";
+}
+
+<div class="container py-4">
+    <a asp-action="Index" class="text-decoration-none">&larr; Back to scans</a>
+    <h1 class="h3 mt-2 mb-1">MRI Scan #@Model.ScanId</h1>
+    <p class="text-muted">
+        Patient: <b>@Model.PatientName</b> · Medical record #@Model.MedicalRecordId ·
+        Uploaded @Model.UploadedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+    </p>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (Model.IsMock)
+    {
+        <div class="alert alert-warning">
+            <b>Demo result.</b> The AI model is not connected yet, so this result is a placeholder and is not a real diagnosis.
+        </div>
+    }
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <img src="@Url.Content("~" + Model.ImagePath)" alt="MRI scan" class="img-fluid rounded border" />
+            <div class="small text-muted mt-1">@Model.OriginalFileName</div>
+        </div>
+
+        <div class="col-md-6">
+            <h2 class="h5">AI result</h2>
+            <p class="mb-1">
+                Predicted class: <b>@Model.PredictedClass</b>
+                (@Model.Confidence.ToString("P0"))
+            </p>
+            <p class="small text-muted">Model: @(Model.ModelVersion ?? "-")</p>
+
+            @foreach (var score in Model.ClassScores.OrderByDescending(x => x.Value))
+            {
+                var pct = (score.Value * 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between small">
+                        <span>@score.Key</span><span>@pct%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar" style="width: @pct%"></div>
+                    </div>
+                </div>
+            }
+
+            <hr />
+
+            <h2 class="h5">Doctor review <span class="badge @badge">@Model.ReviewStatus</span></h2>
+            @if (Model.ReviewedAt != null)
+            {
+                <p class="small text-muted">Reviewed @Model.ReviewedAt.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.DoctorNotes))
+            {
+                <p><b>Notes:</b> @Model.DoctorNotes</p>
+            }
+
+            <form asp-action="Verify" method="post">
+                <input type="hidden" name="ScanId" value="@Model.ScanId" />
+
+                <div class="mb-3">
+                    <label for="FinalClass" class="form-label">Final class</label>
+                    <select id="FinalClass" name="FinalClass" class="form-select">
+                        @foreach (var c in MediCare.Services.Interfaces.MriClasses.All)
+                        {
+                            <option value="@c" selected="@(c == Model.PredictedClass)">@c</option>
+                        }
+                    </select>
+                    <div class="form-text">Keep the AI class to verify it, or choose another class to correct it.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="DoctorNotes" class="form-label">Notes (optional)</label>
+                    <textarea id="DoctorNotes" name="DoctorNotes" class="form-control" rows="3" maxlength="1000"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Save review</button>
+            </form>
+        </div>
+    </div>
+</div>

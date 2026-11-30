@@ -21,7 +21,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     @* Bootstrap is loaded for Account, Admin, and Booking pages for UI components *@
-    @if (current == "Account" || current == "Admin" || current == "Booking")
+    @if (current == "Account" || current == "Admin" || current == "Booking" ||
+         current == "Mri")
     {
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     }
@@ -66,6 +67,15 @@
                 {
                     <a class="@(current == "Booking" && action == "Index" ? "on" : "")" asp-controller="Booking" asp-action="Index">Book Appointment</a>
                     <a class="@(current == "Booking" && action == "MyAppointments" ? "on" : "")" asp-controller="Booking" asp-action="MyAppointments">My Appointments</a>
+                }
+                @if (User.IsInRole("Doctor"))
+                {
+                    @* MRI scans link (Person 6) *@
+                    <a class="@(current == "Mri" ? "on" : "")"
+                       asp-controller="Mri"
+                       asp-action="Index">
+                        MRI Scans
+                    </a>
                 }
                 @if (User.IsInRole("Admin"))
                 {

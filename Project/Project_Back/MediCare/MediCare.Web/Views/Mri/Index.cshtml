@@ -1,0 +1,73 @@
+﻿@model IReadOnlyList<MriScanListItemVM>
+@{
+    ViewData["Title"] = "MRI Scans";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h3 mb-1">MRI Scans</h1>
+            <p class="text-muted mb-0">Brain MRI scans you uploaded and their AI results.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Upload">Upload MRI</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">You have not uploaded any MRI scans yet.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>File</th>
+                        <th>Uploaded</th>
+                        <th>AI result</th>
+                        <th>Review</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        var badge = s.ReviewStatus == "Verified" ? "bg-success"
+                                  : s.ReviewStatus == "Corrected" ? "bg-warning text-dark"
+                                  : "bg-secondary";
+
+                        <tr>
+                            <td>@s.PatientName</td>
+                            <td>@s.OriginalFileName</td>
+                            <td>@s.UploadedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                @if (s.PredictedClass != null)
+                                {
+                                    @s.PredictedClass
+                                    <span class="text-muted">(@s.Confidence?.ToString("P0"))</span>
+                                }
+                            </td>
+                            <td><span class="badge @badge">@(s.ReviewStatus ?? "-")</span></td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-primary"
+                                   asp-action="Details"
+                                   asp-route-id="@s.ScanId">View</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

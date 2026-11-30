@@ -485,3 +485,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Uploaded patient MRI images must never be committed
+**/wwwroot/uploads/

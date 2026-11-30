@@ -92,6 +92,15 @@
                             <span>@(d.AverageRating.HasValue ? d.AverageRating.Value.ToString("0.0") + " / 5" : "No ratings yet")</span>
                         </p>
                         <span class="doc-badge @(d.IsAvailable ? "on" : "off")">@(d.IsAvailable ? "Available" : "Not available")</span>
+                        @* Book button: only Patients can book (BookingController is Patient-only) *@
+                        @if (User.IsInRole("Patient"))
+                        {
+                            <a class="pb" asp-controller="Booking" asp-action="Index" asp-route-doctorId="@d.DoctorId">Book Appointment</a>
+                        }
+                        else if (!(User.Identity?.IsAuthenticated ?? false))
+                        {
+                            <a class="sm" asp-controller="Account" asp-action="Login">Sign in to book</a>
+                        }
                     </div>
                 </article>
             }

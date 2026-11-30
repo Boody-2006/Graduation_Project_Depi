@@ -7,6 +7,13 @@
     // Which controller is open? Used to highlight the active link in the navbar.
     var current = ViewContext.RouteData.Values["controller"]?.ToString();
     var action = ViewContext.RouteData.Values["action"]?.ToString();
+
+    // Pages that require Bootstrap components.
+    var useBootstrap = current == "Account" ||
+                       current == "Admin" ||
+                       current == "Booking" ||
+                       current == "DoctorDashboard" ||
+                       current == "Mri";
 }
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -18,11 +25,12 @@
     @* Fonts: Fraunces for headings, IBM Plex Sans for body text *@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    @* Bootstrap is loaded for Account, Admin, and Booking pages for UI components *@
-    @if (current == "Account" || current == "Admin" || current == "Booking" ||
-         current == "Mri")
+    @* Bootstrap CSS for pages that require Bootstrap components *@
+    @if (useBootstrap)
     {
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     }
@@ -32,21 +40,25 @@
     <link rel="stylesheet" href="~/css/medicare-pro.css" asp-append-version="true" />
 
     <script>
-        // If any image fails to load, hide it so the fallback behind it (colour or initial)
-        // is shown instead of a broken-image icon. One handler for the whole site.
+        // Hide broken images so their fallback is displayed.
         document.addEventListener("error", function (e) {
             var el = Object(e.target);
-            if (el.tagName === "IMG") { el.style.display = "none"; }
+            if (el.tagName === "IMG") {
+                el.style.display = "none";
+            }
         }, true);
 
-        // Close the Register dropdown when the user clicks anywhere outside it.
+        // Close the Register dropdown when clicking outside it.
         document.addEventListener("click", function (e) {
             document.querySelectorAll("details.dd[open]").forEach(function (d) {
-                if (!d.contains(Object(e.target))) { d.removeAttribute("open"); }
+                if (!d.contains(Object(e.target))) {
+                    d.removeAttribute("open");
+                }
             });
         });
     </script>
 </head>
+
 <body class="@(current == "Account" || current == "Admin" || current == "Booking" ? "page-account" : "")">
 
     @* ===== Header ===== *@
@@ -61,56 +73,107 @@
             </a>
 
             <nav class="nv">
-                <a class="@(current == "Home" ? "on" : "")" asp-controller="Home" asp-action="Index">Home</a>
-                <a class="@(current == "Doctors" ? "on" : "")" asp-controller="Doctors" asp-action="Index">Doctors</a>
+                <a class="@(current == "Home" ? "on" : "")"
+                   asp-controller="Home"
+                   asp-action="Index">
+                    Home
+                </a>
+
+                <a class="@(current == "Doctors" ? "on" : "")"
+                   asp-controller="Doctors"
+                   asp-action="Index">
+                    Doctors
+                </a>
+
                 @if (User.IsInRole("Patient"))
                 {
-                    <a class="@(current == "Booking" && action == "Index" ? "on" : "")" asp-controller="Booking" asp-action="Index">Book Appointment</a>
-                    <a class="@(current == "Booking" && action == "MyAppointments" ? "on" : "")" asp-controller="Booking" asp-action="MyAppointments">My Appointments</a>
+                    <a class="@(current == "Booking" && action == "Index" ? "on" : "")"
+                       asp-controller="Booking"
+                       asp-action="Index">
+                        Book Appointment
+                    </a>
+
+                    <a class="@(current == "Booking" && action == "MyAppointments" ? "on" : "")"
+                       asp-controller="Booking"
+                       asp-action="MyAppointments">
+                        My Appointments
+                    </a>
                 }
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="@(current == "Admin" ? "on" : "")"
+                       asp-controller="Admin"
+                       asp-action="PendingDoctors">
+                        Approve Doctors
+                    </a>
+                }
+
+                @* Doctor Dashboard link - visible only to Doctors *@
                 @if (User.IsInRole("Doctor"))
                 {
-                    @* MRI scans link (Person 6) *@
+                    <a class="@(current == "DoctorDashboard" ? "on" : "")"
+                       asp-controller="DoctorDashboard"
+                       asp-action="Index">
+                        Doctor Dashboard
+                    </a>
+
+                    @* MRI Scans link - visible only to Doctors *@
                     <a class="@(current == "Mri" ? "on" : "")"
                        asp-controller="Mri"
                        asp-action="Index">
                         MRI Scans
                     </a>
                 }
-                @if (User.IsInRole("Admin"))
-                {
-                    <a class="@(current == "Admin" ? "on" : "")" asp-controller="Admin" asp-action="PendingDoctors">Approve Doctors</a>
-                }
             </nav>
 
-            @* Sign in / Register (or the user name + Logout when logged in) comes from Person 5's partial *@
+            @* Authentication links *@
             <partial name="_LoginPartial" />
         </div>
     </header>
 
     @* ===== Page content ===== *@
-    <main class="@(current == "Account" || current == "Admin" || current == "Booking" ? "container pb-3" : "")">
+    <main class="@(useBootstrap ? "container pb-3" : "")">
+
         @if (TempData["SuccessMessage"] != null)
         {
-            <div class="alert alert-success alert-dismissible fade show my-3" role="alert">
+            <div class="alert alert-success alert-dismissible fade show my-3"
+                 role="alert">
+
                 @TempData["SuccessMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
             </div>
         }
+
         @if (TempData["ErrorMessage"] != null)
         {
-            <div class="alert alert-danger alert-dismissible fade show my-3" role="alert">
+            <div class="alert alert-danger alert-dismissible fade show my-3"
+                 role="alert">
+
                 @TempData["ErrorMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
             </div>
         }
+
         @RenderBody()
+
     </main>
 
     @* ===== Footer ===== *@
     <footer class="ft">
         <div class="wrap">
             <div class="ft-grid">
+
                 <div>
                     <div class="lg">
                         <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
@@ -119,19 +182,39 @@
                         </svg>
                         MediCare
                     </div>
-                    <p class="mu" style="max-width:34ch;margin:0">Care that keeps its appointments. Find a specialist, book online and keep your records in one place.</p>
+
+                    <p class="mu" style="max-width:34ch;margin:0">
+                        Care that keeps its appointments. Find a specialist,
+                        book online and keep your records in one place.
+                    </p>
                 </div>
+
                 <div>
                     <h4>Explore</h4>
-                    <a asp-controller="Home" asp-action="Index">Home</a>
-                    <a asp-controller="Doctors" asp-action="Index">Find a doctor</a>
+
+                    <a asp-controller="Home" asp-action="Index">
+                        Home
+                    </a>
+
+                    <a asp-controller="Doctors" asp-action="Index">
+                        Find a doctor
+                    </a>
                 </div>
+
                 <div>
                     <h4>Account</h4>
-                    <a asp-controller="Account" asp-action="Login">Sign in</a>
-                    <a asp-controller="Account" asp-action="RegisterPatient">Register</a>
+
+                    <a asp-controller="Account" asp-action="Login">
+                        Sign in
+                    </a>
+
+                    <a asp-controller="Account" asp-action="RegisterPatient">
+                        Register
+                    </a>
                 </div>
+
             </div>
+
             <div class="ft-bot">
                 <span>&copy; 2026 MediCare. All rights reserved.</span>
                 <span>Graduation project - DEPI</span>
@@ -139,14 +222,15 @@
         </div>
     </footer>
 
-    @* jQuery + Bootstrap JS for form validation, modals, and alerts *@
-    @if (current == "Account" || current == "Admin" || current == "Booking")
+    @* jQuery and Bootstrap JavaScript for modals and alerts *@
+    @if (useBootstrap)
     {
         <script src="~/lib/jquery/dist/jquery.min.js"></script>
         <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     }
 
-    @* Optional place for page-specific scripts *@
+    @* Optional page-specific scripts *@
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

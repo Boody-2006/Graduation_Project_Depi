@@ -1,4 +1,5 @@
-﻿using MediCare.Data.UnitOfWork;
+﻿using MediCare.Data.Entities;
+using MediCare.Data.UnitOfWork;
 using MediCare.Services.Factories;
 using MediCare.Services.Interfaces;
 using MediCare.Services.ViewModels;
@@ -10,15 +11,21 @@ namespace MediCare.Services.Implementations
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly INotificationRealtimeSender _realtimeSender;
+        private readonly IEmailNotificationSender _emailSender;
+        private readonly ISmsNotificationSender _smsSender;
         private readonly ILogger<NotificationService> _logger;
 
         public NotificationService(
             IUnitOfWork unitOfWork,
             INotificationRealtimeSender realtimeSender,
+            IEmailNotificationSender emailSender,
+            ISmsNotificationSender smsSender,
             ILogger<NotificationService> logger)
         {
             _unitOfWork = unitOfWork;
             _realtimeSender = realtimeSender;
+            _emailSender = emailSender;
+            _smsSender = smsSender;
             _logger = logger;
         }
 
@@ -56,12 +63,9 @@ namespace MediCare.Services.Implementations
 
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                var pushMessage = MapToPushMessage(entity);
-
-                await _realtimeSender.SendToUserAsync(
-                    entity.UserId,
-                    pushMessage,
-                    cancellationToken);
+                await SendEmailSafelyAsync(entity, cancellationToken);
+                await SendSmsSafelyAsync(entity, cancellationToken);
+                await SendRealtimeSafelyAsync(entity, cancellationToken);
             }
             catch (Exception exception)
             {
@@ -69,7 +73,7 @@ namespace MediCare.Services.Implementations
                 // appear to have failed.
                 _logger.LogError(
                     exception,
-                    "Could not send appointment notification for appointment {AppointmentId}.",
+                    "Could not process notification for appointment {AppointmentId}.",
                     request?.AppointmentId);
             }
         }
@@ -125,8 +129,69 @@ namespace MediCare.Services.Implementations
             return true;
         }
 
+        private async Task SendEmailSafelyAsync(
+            Notification notification,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                await _emailSender.SendAsync(
+                    notification.UserId,
+                    notification.Title,
+                    notification.Message,
+                    cancellationToken);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(
+                    exception,
+                    "Fake email notification failed for notification {NotificationId}.",
+                    notification.Id);
+            }
+        }
+
+        private async Task SendSmsSafelyAsync(
+            Notification notification,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                await _smsSender.SendAsync(
+                    notification.UserId,
+                    $"{notification.Title}: {notification.Message}",
+                    cancellationToken);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(
+                    exception,
+                    "Fake SMS notification failed for notification {NotificationId}.",
+                    notification.Id);
+            }
+        }
+
+        private async Task SendRealtimeSafelyAsync(
+            Notification notification,
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                await _realtimeSender.SendToUserAsync(
+                    notification.UserId,
+                    MapToPushMessage(notification),
+                    cancellationToken);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(
+                    exception,
+                    "Realtime notification failed for notification {NotificationId}.",
+                    notification.Id);
+            }
+        }
+
         private static NotificationPushMessage MapToPushMessage(
-            MediCare.Data.Entities.Notification notification)
+            Notification notification)
         {
             return new NotificationPushMessage
             {

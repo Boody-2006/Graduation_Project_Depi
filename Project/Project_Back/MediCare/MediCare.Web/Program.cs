@@ -68,6 +68,8 @@ builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // Notifications.
+builder.Services.AddScoped<IEmailNotificationSender, FakeEmailNotificationSender>();
+builder.Services.AddScoped<ISmsNotificationSender, FakeSmsNotificationSender>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INotificationRealtimeSender, SignalRNotificationSender>();
 builder.Services.AddSignalR();

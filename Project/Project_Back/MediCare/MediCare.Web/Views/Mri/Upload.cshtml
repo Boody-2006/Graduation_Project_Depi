@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Upload MRI";
+    var records = (IReadOnlyList<MriRecordOptionVM>)ViewBag.Records;
+    var selectedId = (int?)ViewBag.SelectedRecordId;
+}
+
+<div class="py-4" style="max-width: 720px;">
+    <h1 class="h3 mb-1">Upload MRI</h1>
+    <p class="text-muted">Attach a brain MRI image (JPG or PNG, up to 5 MB) to one of your medical records.</p>
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    @if (!records.Any())
+    {
+        <div class="alert alert-warning">
+            You have no medical records yet. A scan must be attached to a medical record, and a record can only be
+            created for a completed appointment.
+            <a asp-controller="MedicalRecord" asp-action="Index">Go to medical records</a>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Upload" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="medicalRecordId" class="form-label">Medical record</label>
+                <select id="medicalRecordId" name="medicalRecordId" class="form-select" required>
+                    @foreach (var r in records)
+                    {
+                        <option value="@r.MedicalRecordId" selected="@(selectedId == r.MedicalRecordId)">@r.Label</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="file" class="form-label">MRI image</label>
+                <input id="file" name="file" type="file" class="form-control" accept=".jpg,.jpeg,.png" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Upload and analyse</button>
+            <a class="btn btn-link" asp-action="Index">Cancel</a>
+        </form>
+    }
+</div>

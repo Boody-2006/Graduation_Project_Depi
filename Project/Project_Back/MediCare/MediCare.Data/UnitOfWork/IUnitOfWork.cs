@@ -21,7 +21,8 @@ namespace MediCare.Data.UnitOfWork
         IMedicalRecordRepository MedicalRecords { get; }
 
         IPrescriptionRepository Prescriptions { get; }
-
+        /// <summary>MRI scans and their AI analyses.</summary>
+        IMriScanRepository MriScans { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
 }

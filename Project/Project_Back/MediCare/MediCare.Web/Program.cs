@@ -62,10 +62,16 @@ builder.Services.AddScoped<IAdminDoctorService, AdminDoctorService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
 builder.Services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
+builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
+builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
+builder.Services.AddScoped<IMriScanRepository, MriScanRepository>();
 
 // Appointment Engine (Person 4).
 builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+// MRI feature (Person 6). MockMriAnalysisService is a demo: swap it for the real model service later.
+builder.Services.AddScoped<IMriAnalysisService, MockMriAnalysisService>();
+builder.Services.AddScoped<IMriScanService, MriScanService>();
 
 builder.Services.AddControllersWithViews();
 

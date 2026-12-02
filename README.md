@@ -76,9 +76,11 @@ Doctors can upload brain MRI images (JPG/PNG, maximum 5 MB) and attach them to t
 ### Security
 - MRI pages are accessible to Doctors only.
 - Doctors can only access and review their own scans.
-- Uploaded images are stored using randomized file names in `wwwroot/uploads/mri`.
-- Uploaded patient images are excluded from Git.
-
+- Uploaded images are stored **outside `wwwroot`**, in `MediCare.Web/App_Data/mri`, so they are never public.
+- Images are served only through the protected action `GET /Mri/Image/{id}`, which returns 404 unless the logged-in doctor owns the scan.
+- Files are saved with random names, and the saved extension comes from the real file content, not from the uploaded file name.
+- Upload validation: JPG/PNG only, maximum 5 MB, and the file signature (first bytes) must be a real JPG or PNG that matches the extension.
+- `App_Data/` is excluded from Git, so patient images are never committed.
 ### AI Model
 The current `MockMriAnalysisService` returns a fixed demo result and does not actually analyze the uploaded image.
 

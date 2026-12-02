@@ -18,7 +18,8 @@ namespace MediCare.Data.UnitOfWork
             IGenericRepository<DoctorVacation> doctorVacations,
             IMedicalRecordRepository medicalRecords,
             IPrescriptionRepository prescriptions,
-            INotificationRepository notifications)
+            INotificationRepository notifications,
+            IMriScanRepository mriScans)
         {
             _context = context;
             Doctors = doctors;
@@ -30,6 +31,7 @@ namespace MediCare.Data.UnitOfWork
             MedicalRecords = medicalRecords;
             Prescriptions = prescriptions;
             Notifications = notifications;
+            MriScans = mriScans;
         }
 
         public IDoctorRepository Doctors { get; }
@@ -49,6 +51,8 @@ namespace MediCare.Data.UnitOfWork
         public IPrescriptionRepository Prescriptions { get; }
 
         public INotificationRepository Notifications { get; }
+
+        public IMriScanRepository MriScans { get; }
 
         public Task<int> SaveChangesAsync(
             CancellationToken cancellationToken = default)

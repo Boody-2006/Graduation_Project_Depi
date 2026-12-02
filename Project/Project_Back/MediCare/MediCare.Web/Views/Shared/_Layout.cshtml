@@ -13,7 +13,8 @@
                        current == "Admin" ||
                        current == "Booking" ||
                        current == "DoctorDashboard" ||
-                       current == "Notifications";
+                       current == "Notifications" ||
+                       current == "Mri";
 }
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -117,6 +118,13 @@
                        asp-controller="DoctorDashboard"
                        asp-action="Index">
                         Doctor Dashboard
+                    </a>
+
+                    @* MRI Scans link - visible only to Doctors *@
+                    <a class="@(current == "Mri" ? "on" : "")"
+                       asp-controller="Mri"
+                       asp-action="Index">
+                        MRI Scans
                     </a>
                 }
             </nav>

@@ -53,3 +53,37 @@ To manually apply migrations via the EF Core CLI:
 ```bash
 dotnet ef database update --project Project/Project_Back/MediCare/MediCare.Data --startup-project Project/Project_Back/MediCare/MediCare.Web
 ```
+
+---
+
+## MRI Scans (Doctor)
+
+Doctors can upload brain MRI images (JPG/PNG, maximum 5 MB) and attach them to their medical records.
+
+### Features
+- Upload MRI images and view uploaded scans.
+- AI analysis using a temporary mock service.
+- Display predicted tumor class and confidence scores.
+- Doctor verification or correction of AI predictions.
+- Review statuses: `Pending`, `Verified`, and `Corrected`.
+
+### Supported Classes
+- `glioma`
+- `meningioma`
+- `pituitary`
+- `notumor`
+
+### Security
+- MRI pages are accessible to Doctors only.
+- Doctors can only access and review their own scans.
+- Uploaded images are stored **outside `wwwroot`**, in `MediCare.Web/App_Data/mri`, so they are never public.
+- Images are served only through the protected action `GET /Mri/Image/{id}`, which returns 404 unless the logged-in doctor owns the scan.
+- Files are saved with random names, and the saved extension comes from the real file content, not from the uploaded file name.
+- Upload validation: JPG/PNG only, maximum 5 MB, and the file signature (first bytes) must be a real JPG or PNG that matches the extension.
+- `App_Data/` is excluded from Git, so patient images are never committed.
+### AI Model
+The current `MockMriAnalysisService` returns a fixed demo result and does not actually analyze the uploaded image.
+
+The real AI model can be integrated later by implementing `IMriAnalysisService` and registering the new implementation in `Program.cs`.
+
+**Important:** Demo results are placeholders and must not be used for medical diagnosis.

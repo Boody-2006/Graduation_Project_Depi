@@ -1,6 +1,7 @@
 using MediCare.Data;
 using MediCare.Data.Data;
 using MediCare.Data.Entities;
+using MediCare.Data.Repositories;
 using MediCare.Services.Factories;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
@@ -67,9 +68,20 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IAdminDoctorService, AdminDoctorService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 
+// Medical records, prescriptions, and MRI repositories/services.
+builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
+builder.Services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
+builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
+builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
+builder.Services.AddScoped<IMriScanRepository, MriScanRepository>();
+
 // Appointment Engine (Person 4).
 builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+
+// MRI feature (Person 6). The mock analysis service is for demonstration.
+builder.Services.AddScoped<IMriAnalysisService, MockMriAnalysisService>();
+builder.Services.AddScoped<IMriScanService, MriScanService>();
 
 // Notifications.
 builder.Services.AddScoped<IEmailNotificationSender, FakeEmailNotificationSender>();

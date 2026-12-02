@@ -488,3 +488,5 @@ $RECYCLE.BIN/
 
 # Uploaded patient MRI images must never be committed
 **/wwwroot/uploads/
+# MRI images are stored here (outside wwwroot); never commit patient images
+**/App_Data/

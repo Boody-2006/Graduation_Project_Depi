@@ -106,7 +106,6 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.UseStaticFiles(); // serves files uploaded at runtime (wwwroot/uploads/mri)
 app.MapStaticAssets();
 
 app.MapControllerRoute(

@@ -32,7 +32,7 @@
 
     <div class="row g-4">
         <div class="col-md-6">
-            <img src="@Url.Content("~" + Model.ImagePath)" alt="MRI scan" class="img-fluid rounded border" />
+            <img src="@Url.Action("Image", "Mri", new { id = Model.ScanId })" alt="MRI scan" class="img-fluid rounded border" />
             <div class="small text-muted mt-1">@Model.OriginalFileName</div>
         </div>
 

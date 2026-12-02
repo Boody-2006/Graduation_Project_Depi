@@ -1,5 +1,4 @@
-﻿
-using MediCare.Services.Interfaces;
+﻿using MediCare.Services.Interfaces;
 using MediCare.Services.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -65,7 +64,7 @@ namespace MediCare.Web.Controllers
                     stream,
                     file.FileName,
                     file.Length,
-                    _environment.WebRootPath,
+                    _environment.ContentRootPath,
                     cancellationToken);
 
                 TempData["Success"] = "MRI uploaded and analysed successfully.";
@@ -93,6 +92,24 @@ namespace MediCare.Web.Controllers
             }
 
             return View(scan);
+        }
+
+        /// <summary>
+        /// Returns the scan image. The images are NOT in wwwroot, so this is the only way to get them,
+        /// and the service returns null (404) unless the logged-in doctor owns the scan.
+        /// </summary>
+        [HttpGet]
+        public async Task<IActionResult> Image(int id, CancellationToken cancellationToken)
+        {
+            var image = await _mriScanService.GetImageAsync(id, _environment.ContentRootPath, cancellationToken);
+            if (image == null)
+            {
+                return NotFound();
+            }
+
+            Response.Headers["Cache-Control"] = "private, no-store";
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            return PhysicalFile(image.PhysicalPath, image.ContentType);
         }
 
         /// <summary>The doctor confirms (Verified) or changes (Corrected) the AI result.</summary>

@@ -11,6 +11,9 @@ namespace MediCare.Services.Implementations
         private const long MaxFileSizeBytes = 5 * 1024 * 1024; // 5 MB
         private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png" };
 
+        // MRI images are stored OUTSIDE wwwroot (so they are never public) and served by MriController.Image.
+        private static readonly string StorageFolder = Path.Combine("App_Data", "mri");
+
         private readonly IUnitOfWork _unitOfWork;
         private readonly ICurrentUserService _currentUser;
         private readonly IMriAnalysisService _analysisService;
@@ -127,7 +130,7 @@ namespace MediCare.Services.Implementations
             Stream content,
             string originalFileName,
             long length,
-            string webRootPath,
+            string storageRootPath,
             CancellationToken cancellationToken = default)
         {
             var doctorId = RequireDoctorId();
@@ -147,7 +150,27 @@ namespace MediCare.Services.Implementations
                 throw new InvalidOperationException("Only JPG, JPEG or PNG images are allowed.");
             }
 
-            // 2) The medical record must exist and belong to this doctor's appointment.
+            // 2) Check the REAL content, not just the name: read the first bytes (the "file signature")
+            //    and make sure it is a JPG or PNG that matches the extension.
+            var header = new byte[8];
+            var headerLength = 0;
+            while (headerLength < header.Length)
+            {
+                var read = await content.ReadAsync(header.AsMemory(headerLength), cancellationToken);
+                if (read == 0)
+                {
+                    break;
+                }
+                headerLength += read;
+            }
+            var detectedExtension = DetectImageExtension(header.AsSpan(0, headerLength));
+            var expectedExtension = extension == ".png" ? ".png" : ".jpg";
+            if (detectedExtension == null || detectedExtension != expectedExtension)
+            {
+                throw new InvalidOperationException("The file is not a valid JPG or PNG image.");
+            }
+
+            // 3) The medical record must exist and belong to this doctor's appointment.
             var record = await _unitOfWork.MedicalRecords.GetByIdAsync(medicalRecordId, cancellationToken);
             if (record == null)
             {
@@ -159,25 +182,28 @@ namespace MediCare.Services.Implementations
                 throw new InvalidOperationException("You are not authorized to add a scan to this medical record.");
             }
 
-            // 3) Save the image with a random name (never use the user's file name on disk).
-            var folder = Path.Combine(webRootPath, "uploads", "mri");
+            // 4) Choose a random file name with an extension taken from the real content
+            //    (never from the user's file name). The folder is outside wwwroot.
+            var folder = Path.Combine(storageRootPath, StorageFolder);
             Directory.CreateDirectory(folder);
-            var storedName = $"{Guid.NewGuid():N}{extension}";
+            var storedName = $"{Guid.NewGuid():N}{detectedExtension}";
             var physicalPath = Path.Combine(folder, storedName);
-
-            await using (var fileStream = new FileStream(physicalPath, FileMode.Create))
-            {
-                await content.CopyToAsync(fileStream, cancellationToken);
-            }
 
             try
             {
-                // 4) Run the analysis (mock for now) and save scan + analysis together.
+                // 5) Save the image. The first bytes were already read for the check, so write them first.
+                await using (var fileStream = new FileStream(physicalPath, FileMode.CreateNew))
+                {
+                    await fileStream.WriteAsync(header.AsMemory(0, headerLength), cancellationToken);
+                    await content.CopyToAsync(fileStream, cancellationToken);
+                }
+
+                // 6) Run the analysis (mock for now) and save scan + analysis together.
                 var result = await _analysisService.AnalyzeAsync(physicalPath, cancellationToken);
 
                 var scan = new MriScan
                 {
-                    ImagePath = "/uploads/mri/" + storedName,
+                    ImagePath = storedName, // only the file name; the folder is fixed (StorageFolder)
                     OriginalFileName = Path.GetFileName(originalFileName),
                     UploadedAt = DateTime.UtcNow,
                     MedicalRecordId = record.Id,
@@ -209,6 +235,51 @@ namespace MediCare.Services.Implementations
                 }
                 throw;
             }
+        }
+
+        public async Task<MriImageFile?> GetImageAsync(
+            int scanId, string storageRootPath, CancellationToken cancellationToken = default)
+        {
+            var doctorId = RequireDoctorId();
+            var scan = await _unitOfWork.MriScans.GetWithDetailsAsync(scanId, cancellationToken);
+
+            // Ownership check: only the doctor who uploaded the scan gets the image.
+            if (scan == null || scan.DoctorId != doctorId)
+            {
+                return null;
+            }
+
+            // Use only the file name, so a bad value in the database can never point outside the MRI folder.
+            var fileName = Path.GetFileName(scan.ImagePath);
+            var physicalPath = Path.Combine(storageRootPath, StorageFolder, fileName);
+            if (!File.Exists(physicalPath))
+            {
+                return null;
+            }
+
+            var contentType = Path.GetExtension(fileName).Equals(".png", StringComparison.OrdinalIgnoreCase)
+                ? "image/png"
+                : "image/jpeg";
+            return new MriImageFile(physicalPath, contentType);
+        }
+
+        /// <summary>Returns ".png" or ".jpg" from the first bytes of a file, or null if it is neither.</summary>
+        private static string? DetectImageExtension(ReadOnlySpan<byte> h)
+        {
+            // PNG always starts with: 89 50 4E 47 0D 0A 1A 0A
+            if (h.Length >= 8 && h[0] == 0x89 && h[1] == 0x50 && h[2] == 0x4E && h[3] == 0x47
+                && h[4] == 0x0D && h[5] == 0x0A && h[6] == 0x1A && h[7] == 0x0A)
+            {
+                return ".png";
+            }
+
+            // JPEG always starts with: FF D8 FF
+            if (h.Length >= 3 && h[0] == 0xFF && h[1] == 0xD8 && h[2] == 0xFF)
+            {
+                return ".jpg";
+            }
+
+            return null;
         }
 
         public async Task VerifyAsync(MriVerifyVM model, CancellationToken cancellationToken = default)

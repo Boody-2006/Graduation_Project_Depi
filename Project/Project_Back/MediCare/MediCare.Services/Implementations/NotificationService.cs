@@ -29,7 +29,7 @@ namespace MediCare.Services.Implementations
             _logger = logger;
         }
 
-        public async Task NotifyAppointmentEventAsync(
+        public async Task<bool> NotifyAppointmentEventAsync(
             AppointmentNotificationRequest request,
             CancellationToken cancellationToken = default)
         {
@@ -63,9 +63,29 @@ namespace MediCare.Services.Implementations
 
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-                await SendEmailSafelyAsync(entity, cancellationToken);
-                await SendSmsSafelyAsync(entity, cancellationToken);
-                await SendRealtimeSafelyAsync(entity, cancellationToken);
+var pushMessage = MapToPushMessage(entity);
+
+try
+{
+    await _realtimeSender.SendToUserAsync(
+        entity.UserId,
+        pushMessage,
+        cancellationToken);
+}
+catch (Exception exception)
+{
+    // الإشعار محفوظ بالفعل؛ فشل الإرسال اللحظي لا يلغي الحفظ.
+    _logger.LogWarning(
+        exception,
+        "Saved notification {NotificationId} for appointment {AppointmentId}, but realtime delivery failed.",
+        entity.Id,
+        request.AppointmentId);
+}
+
+await SendEmailSafelyAsync(entity, cancellationToken);
+await SendSmsSafelyAsync(entity, cancellationToken);
+
+return true;
             }
             catch (Exception exception)
             {
@@ -75,6 +95,7 @@ namespace MediCare.Services.Implementations
                     exception,
                     "Could not process notification for appointment {AppointmentId}.",
                     request?.AppointmentId);
+                return false;
             }
         }
 

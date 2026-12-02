@@ -4,6 +4,7 @@ using MediCare.Data.UnitOfWork;
 using MediCare.Services.Interfaces;
 using MediCare.Services.ViewModels;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging;
 
 namespace MediCare.Services.Implementations
 {
@@ -19,6 +20,8 @@ namespace MediCare.Services.Implementations
         private readonly IGenericRepository<DoctorSchedule> _scheduleRepo;
         private readonly IGenericRepository<DoctorVacation> _vacationRepo;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly INotificationService _notificationService;
+        private readonly ILogger<BookingService> _logger;
 
         private static readonly string[] BlockingStatuses = { "pending", "confirmed" };
 
@@ -27,13 +30,17 @@ namespace MediCare.Services.Implementations
             ICurrentUserService currentUserService,
             IGenericRepository<DoctorSchedule> scheduleRepo,
             IGenericRepository<DoctorVacation> vacationRepo,
-            UserManager<ApplicationUser> userManager)
+            UserManager<ApplicationUser> userManager,
+            INotificationService notificationService,
+            ILogger<BookingService> logger)
         {
             _unitOfWork = unitOfWork;
             _currentUserService = currentUserService;
             _scheduleRepo = scheduleRepo;
             _vacationRepo = vacationRepo;
             _userManager = userManager;
+            _notificationService = notificationService;
+            _logger = logger;
         }
 
         public async Task<BookingPageViewModel> GetBookingPageAsync(string? preselectedDoctorId, CancellationToken cancellationToken = default)
@@ -216,8 +223,78 @@ namespace MediCare.Services.Implementations
 
             await _unitOfWork.Appointments.AddAsync(appointment, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await NotifyAppointmentBookedSafelyAsync(
+                appointment.Id,
+                doctor.Id,
+                patientId,
+                appointmentDate,
+                model.StartTime);
 
             return (true, $"Appointment requested for {model.AppointmentDate:dd MMM yyyy} at {model.StartTime:HH:mm}.");
+        }
+
+        private async Task NotifyAppointmentBookedSafelyAsync(
+            int appointmentId,
+            string doctorUserId,
+            string patientUserId,
+            DateTime appointmentDate,
+            TimeOnly startTime)
+        {
+            try
+            {
+                // Doctor.Id is the FK to AspNetUsers.Id and is the same value
+                // used for the doctor's authenticated NameIdentifier. Pass it
+                // directly to avoid resolving a different or stale account ID.
+                var patientName = "A patient";
+                try
+                {
+                    var patientUser = await _userManager.FindByIdAsync(patientUserId);
+                    if (patientUser != null)
+                    {
+                        var resolvedName = $"{patientUser.FirstName} {patientUser.LastName}".Trim();
+                        if (!string.IsNullOrWhiteSpace(resolvedName))
+                        {
+                            patientName = resolvedName;
+                        }
+                    }
+                }
+                catch (Exception exception)
+                {
+                    // A display-name lookup must never suppress the actual notification.
+                    _logger.LogWarning(
+                        exception,
+                        "Could not resolve the patient name for Booked notification on appointment {AppointmentId}.",
+                        appointmentId);
+                }
+
+                var saved = await _notificationService.NotifyAppointmentEventAsync(
+                    new AppointmentNotificationRequest
+                    {
+                        RecipientUserId = doctorUserId,
+                        AppointmentId = appointmentId,
+                        EventType = AppointmentNotificationEventType.Booked,
+                        PatientName = patientName,
+                        DoctorName = "you",
+                        AppointmentDate = appointmentDate,
+                        StartTime = startTime.ToTimeSpan()
+                    },
+                    CancellationToken.None);
+                if (!saved)
+                {
+                    _logger.LogError(
+                        "Booked notification was not persisted for appointment {AppointmentId} and doctor ApplicationUser {DoctorUserId}.",
+                        appointmentId,
+                        doctorUserId);
+                }
+            }
+            catch (Exception exception)
+            {
+                // The appointment is already saved; a notification failure must not fail the booking.
+                _logger.LogWarning(
+                    exception,
+                    "Failed to send Booked notification for appointment {AppointmentId}.",
+                    appointmentId);
+            }
         }
 
         public async Task<List<PatientAppointmentItemViewModel>> GetMyAppointmentsAsync(CancellationToken cancellationToken = default)

@@ -12,7 +12,7 @@ namespace MediCare.Services.Factories
             {
                 AppointmentNotificationEventType.Booked =>
                     ("New appointment request",
-                     $"{request.PatientName} requested an appointment with Dr. {request.DoctorName} on {FormatSlot(request.AppointmentDate, request.StartTime)}."),
+                     $"{request.PatientName} requested an appointment with you on {FormatSlot(request.AppointmentDate, request.StartTime)}."),
 
                 AppointmentNotificationEventType.Confirmed =>
                     ("Appointment confirmed",

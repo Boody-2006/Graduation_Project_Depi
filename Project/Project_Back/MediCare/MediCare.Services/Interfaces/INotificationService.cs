@@ -4,7 +4,7 @@ namespace MediCare.Services.Interfaces
 {
     public interface INotificationService
     {
-        Task NotifyAppointmentEventAsync(
+        Task<bool> NotifyAppointmentEventAsync(
             AppointmentNotificationRequest request,
             CancellationToken cancellationToken = default);
 

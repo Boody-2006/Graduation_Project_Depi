@@ -22,7 +22,7 @@ namespace MediCare.Services.Implementations
             _logger = logger;
         }
 
-        public async Task NotifyAppointmentEventAsync(
+        public async Task<bool> NotifyAppointmentEventAsync(
             AppointmentNotificationRequest request,
             CancellationToken cancellationToken = default)
         {
@@ -56,12 +56,32 @@ namespace MediCare.Services.Implementations
 
                 await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+                _logger.LogInformation(
+                    "Saved {EventType} notification for appointment {AppointmentId} to ApplicationUser {RecipientUserId}.",
+                    request.EventType,
+                    request.AppointmentId,
+                    entity.UserId);
+
                 var pushMessage = MapToPushMessage(entity);
 
-                await _realtimeSender.SendToUserAsync(
-                    entity.UserId,
-                    pushMessage,
-                    cancellationToken);
+                try
+                {
+                    await _realtimeSender.SendToUserAsync(
+                        entity.UserId,
+                        pushMessage,
+                        cancellationToken);
+                }
+                catch (Exception exception)
+                {
+                    // The notification is already persisted; a SignalR failure
+                    // must not hide it from the next page load.
+                    _logger.LogWarning(
+                        exception,
+                        "Saved notification {NotificationId} for appointment {AppointmentId}, but realtime delivery failed.",
+                        entity.Id,
+                        request.AppointmentId);
+                }
+                return true;
             }
             catch (Exception exception)
             {
@@ -71,6 +91,7 @@ namespace MediCare.Services.Implementations
                     exception,
                     "Could not send appointment notification for appointment {AppointmentId}.",
                     request?.AppointmentId);
+                return false;
             }
         }
 

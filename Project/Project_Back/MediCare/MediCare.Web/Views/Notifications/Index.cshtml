@@ -1,0 +1,76 @@
+﻿@model IReadOnlyList<MediCare.Services.ViewModels.NotificationPushMessage>
+
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<main class="notifications-page">
+    <h1>Notifications</h1>
+    <p>Here are your latest notifications.</p>
+
+    @if (Model == null || Model.Count == 0)
+    {
+        <p>No notifications yet.</p>
+    }
+    else
+    {
+        <div class="notifications-list">
+            @foreach (var notification in Model)
+            {
+                <article class="notification-item @(notification.IsRead ? "is-read" : "is-unread")">
+                    <h2>@notification.Title</h2>
+                    <p>@notification.Message</p>
+                    <small>@notification.CreatedAt.ToLocalTime().ToString("g")</small>
+
+                    @if (notification.AppointmentId.HasValue)
+                    {
+                        <p>
+                            Appointment #@notification.AppointmentId.Value
+                        </p>
+                    }
+
+                    <span>@(notification.IsRead ? "Read" : "Unread")</span>
+                </article>
+            }
+        </div>
+    }
+</main>
+
+<style>
+    .notifications-page {
+        max-width: 850px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .notifications-list {
+        display: grid;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .notification-item {
+        padding: 1rem;
+        border: 1px solid #d7e1e8;
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .notification-item h2 {
+        margin: 0 0 .5rem;
+        font-size: 1.1rem;
+    }
+
+    .notification-item p {
+        margin: .4rem 0;
+    }
+
+    .notification-item small,
+    .notification-item span {
+        color: #64748b;
+    }
+
+    .notification-item.is-unread {
+        border-left: 4px solid #0f766e;
+    }
+</style>

@@ -12,7 +12,8 @@
     var useBootstrap = current == "Account" ||
                        current == "Admin" ||
                        current == "Booking" ||
-                       current == "DoctorDashboard";
+                       current == "DoctorDashboard" ||
+                       current == "Notifications";
 }
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -136,6 +137,10 @@
                         <div id="notificationList">
                             <p>Loading notifications...</p>
                         </div>
+
+                        <a href="/notifications" class="notification-view-all">
+                            View all notifications
+                        </a>
                     </div>
 
                     @Html.AntiForgeryToken()

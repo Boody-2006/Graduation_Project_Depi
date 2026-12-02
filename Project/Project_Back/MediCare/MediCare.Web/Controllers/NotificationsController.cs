@@ -1,5 +1,6 @@
 ﻿using System.Security.Claims;
 using MediCare.Services.Interfaces;
+using MediCare.Services.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +16,26 @@ namespace MediCare.Web.Controllers
             INotificationService notificationService)
         {
             _notificationService = notificationService;
+        }
+
+        [HttpGet("")]
+        public async Task<IActionResult> Index(
+            CancellationToken cancellationToken = default)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Unauthorized();
+            }
+
+            var notifications =
+                await _notificationService.GetMyNotificationsAsync(
+                    userId,
+                    take: 100,
+                    cancellationToken);
+
+            return View(notifications);
         }
 
         [HttpGet("recent")]

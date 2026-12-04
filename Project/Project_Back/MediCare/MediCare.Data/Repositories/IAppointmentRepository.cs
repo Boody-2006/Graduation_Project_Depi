@@ -24,5 +24,11 @@ namespace MediCare.Data.Repositories
             IReadOnlyList<string>? statuses = null,
             DateTime? date = null,
             CancellationToken cancellationToken = default);
+
+        /// <summary>Returns filtered appointments with related doctor, patient, and specialization data for admin reports.</summary>
+        Task<IReadOnlyList<Appointment>> GetForAdminAsync(string? doctorId, string? status, DateTime? from, DateTime? through, CancellationToken cancellationToken = default);
+
+        /// <summary>Projects report fields for an optional date range without materializing appointment entity graphs.</summary>
+        Task<IReadOnlyList<AppointmentReportRow>> GetReportRowsAsync(DateTime? from, DateTime? through, CancellationToken cancellationToken = default);
     }
 }

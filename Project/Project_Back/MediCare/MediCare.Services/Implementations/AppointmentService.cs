@@ -208,21 +208,25 @@ namespace MediCare.Services.Implementations
                 return AppointmentResult.Failed(NotFoundMessage);
             }
 
+            return await CancelAppointmentAsync(appointment, appointment.DoctorId == userId ? "Doctor" : "Patient", reason,
+                appointment.DoctorId == userId ? appointment.PatientId : appointment.DoctorId);
+        }
+
+        private async Task<AppointmentResult> CancelAppointmentAsync(Appointment appointment, string cancelledBy, string? reason, string recipientId)
+        {
+
             if (!CanChangeStatus(appointment.Status, AppointmentStatus.Cancelled))
             {
                 return AppointmentResult.Failed("This appointment cannot be cancelled / لا يمكن إلغاء هذا الموعد.");
             }
 
             appointment.Status = AppointmentStatus.Cancelled;
-            appointment.CancelledBy = appointment.DoctorId == userId ? "Doctor" : "Patient";
+            appointment.CancelledBy = cancelledBy;
             appointment.CancelReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
 
             await _unitOfWork.Appointments.UpdateAsync(appointment);
             await _unitOfWork.SaveChangesAsync();
 
-            var recipientId = appointment.DoctorId == userId
-                ? appointment.PatientId
-                : appointment.DoctorId;
             await NotifyAppointmentSafelyAsync(
                 appointment.Id,
                 recipientId,
@@ -230,6 +234,22 @@ namespace MediCare.Services.Implementations
                 appointment.CancelReason);
 
             return AppointmentResult.Success(appointment.Id);
+        }
+
+        /// <summary>Applies an admin-requested change by delegating to existing domain operations.</summary>
+        public async Task<AppointmentResult> ChangeStatusByAdminAsync(int appointmentId, string newStatus, string? reason = null)
+        {
+            var appointment = await _unitOfWork.Appointments.GetByIdWithDetailsAsync(appointmentId);
+            if (appointment == null) return AppointmentResult.Failed(NotFoundMessage);
+            if (string.Equals(newStatus, AppointmentStatus.Confirmed, StringComparison.OrdinalIgnoreCase))
+                return await AcceptAsync(appointmentId, appointment.DoctorId);
+            if (string.Equals(newStatus, AppointmentStatus.Done, StringComparison.OrdinalIgnoreCase))
+                return await CompleteAsync(appointmentId, appointment.DoctorId);
+            if (string.Equals(newStatus, AppointmentStatus.Cancelled, StringComparison.OrdinalIgnoreCase))
+                return await CancelAppointmentAsync(appointment, "Admin", reason, appointment.PatientId);
+            if (string.Equals(newStatus, AppointmentStatus.Rejected, StringComparison.OrdinalIgnoreCase))
+                return await RejectAsync(appointmentId, appointment.DoctorId, reason ?? string.Empty);
+            return AppointmentResult.Failed("Unsupported admin status change / تغيير الحالة غير مدعوم.");
         }
 
         public async Task<AppointmentResult> RescheduleAsync(

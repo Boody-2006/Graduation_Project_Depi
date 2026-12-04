@@ -76,6 +76,30 @@ namespace MediCare.Data.Repositories
                 .ToListAsync(cancellationToken);
         }
 
+        /// <summary>Returns filtered appointments with related data for reporting and admin management.</summary>
+        public async Task<IReadOnlyList<Appointment>> GetForAdminAsync(string? doctorId, string? status, DateTime? from, DateTime? through, CancellationToken cancellationToken = default)
+        {
+            var query = GetWithDetailsQuery();
+            if (!string.IsNullOrWhiteSpace(doctorId)) query = query.Where(a => a.DoctorId == doctorId);
+            if (!string.IsNullOrWhiteSpace(status)) query = query.Where(a => a.Status == status);
+            if (from.HasValue) query = query.Where(a => a.AppointmentDate >= from.Value.Date);
+            if (through.HasValue) { var end = through.Value.Date.AddDays(1); query = query.Where(a => a.AppointmentDate < end); }
+            return await query.OrderByDescending(a => a.AppointmentDate).ThenBy(a => a.StartTime).ToListAsync(cancellationToken);
+        }
+
+        /// <summary>Returns only scalar fields needed for report aggregation.</summary>
+        public async Task<IReadOnlyList<AppointmentReportRow>> GetReportRowsAsync(DateTime? from, DateTime? through, CancellationToken cancellationToken = default)
+        {
+            var query = _context.Set<Appointment>().AsNoTracking().AsQueryable();
+            if (from.HasValue) query = query.Where(a => a.AppointmentDate >= from.Value.Date);
+            if (through.HasValue) { var end = through.Value.Date.AddDays(1); query = query.Where(a => a.AppointmentDate < end); }
+            return await query.Select(a => new AppointmentReportRow(
+                a.AppointmentDate.Year, a.AppointmentDate.Month, a.Status, a.DoctorId,
+                $"Dr. {a.Doctor.User.FirstName} {a.Doctor.User.LastName}".Trim(), a.Doctor.Specialization.Name,
+                a.PatientId, a.Patient.DateOfBirth, a.Patient.User.Gender, a.Doctor.ConsultationFee))
+                .ToListAsync(cancellationToken);
+        }
+
         private IQueryable<Appointment> GetWithDetailsQuery()
         {
             return _context.Set<Appointment>()

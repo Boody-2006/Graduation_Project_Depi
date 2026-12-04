@@ -196,6 +196,13 @@ namespace MediCare.Services.Implementations
                 return AuthResult.Failed("This account is temporarily locked out due to multiple failed attempts. Please try again later / هذا الحساب مقفل مؤقتاً بسبب تكرار المحاولات الخاطئة.");
             }
 
+            // Check if account has been deactivated/blocked by an administrator
+            if (!user.IsActive)
+            {
+                _logger.LogWarning("Login blocked: account {Email} is deactivated (IsActive = false).", normalizedEmail);
+                return AuthResult.Failed("Your account has been blocked or deactivated by an administrator. Please contact the clinic / تم إيقاف هذا الحساب من قبل الإدارة، يرجى التواصل مع العيادة.");
+            }
+
             var isPasswordValid = await _userManager.CheckPasswordAsync(user, model.Password);
             if (!isPasswordValid)
             {

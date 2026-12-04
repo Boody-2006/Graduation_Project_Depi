@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Upload Medical Document";
+    var medicalRecordId = ViewBag.MedicalRecordId;
+}
+
+<div class="container py-4">
+    <h2 class="mb-4">Upload Medical Document</h2>
+
+    <form asp-controller="MedicalDocuments"
+          asp-action="Upload"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               name="medicalRecordId"
+               value="@medicalRecordId" />
+
+        <div class="mb-3">
+            <label class="form-label">Choose Document</label>
+            <input type="file"
+                   name="file"
+                   class="form-control"
+                   accept=".pdf,.jpg,.jpeg,.png"
+                   required />
+            <small class="text-muted">
+                Allowed formats: PDF, JPG, PNG. Maximum size: 10 MB.
+            </small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Upload
+        </button>
+
+        <a asp-controller="MedicalDocuments"
+           asp-action="Index"
+           asp-route-medicalRecordId="@medicalRecordId"
+           class="btn btn-secondary">
+            Cancel
+        </a>
+    </form>
+</div>

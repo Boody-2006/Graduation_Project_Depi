@@ -41,6 +41,14 @@ namespace MediCare.Data.Data
 
         public DbSet<MriAnalysis> MriAnalyses { get; set; }
 
+        public DbSet<DoctorReview> DoctorReviews { get; set; }
+
+        public DbSet<MedicalDocument> MedicalDocuments { get; set; }
+
+        public DbSet<NotificationPreference> NotificationPreferences { get; set; }
+
+        public DbSet<ClinicSettings> ClinicSettings { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -110,6 +118,24 @@ namespace MediCare.Data.Data
                 .HasOne(n => n.User)
                 .WithMany(u => u.Notifications)
                 .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<DoctorReview>()
+                .HasOne(r => r.Appointment)
+                .WithMany()
+                .HasForeignKey(r => r.AppointmentId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<MedicalDocument>()
+                .HasOne(d => d.MedicalRecord)
+                .WithMany(m => m.MedicalDocuments)
+                .HasForeignKey(d => d.MedicalRecordId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<NotificationPreference>()
+                .HasOne(p => p.User)
+                .WithMany(u => u.NotificationPreferences)
+                .HasForeignKey(p => p.UserId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
     }

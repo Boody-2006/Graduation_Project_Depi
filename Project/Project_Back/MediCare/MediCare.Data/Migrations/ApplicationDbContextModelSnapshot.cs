@@ -153,6 +153,9 @@ namespace MediCare.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ReminderSentAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<int?>("RescheduledFromId")
                         .HasColumnType("int");
 
@@ -192,6 +195,51 @@ namespace MediCare.Data.Migrations
                     b.ToTable("Assistants");
                 });
 
+            modelBuilder.Entity("MediCare.Data.Entities.ClinicSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("CancellationWindowHours")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ClinicName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("DefaultSlotMinutes")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ClinicSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "",
+                            CancellationWindowHours = 24,
+                            ClinicName = "MediCare Clinic",
+                            DefaultSlotMinutes = 30,
+                            PhoneNumber = ""
+                        });
+                });
+
             modelBuilder.Entity("MediCare.Data.Entities.Doctor", b =>
                 {
                     b.Property<string>("Id")
@@ -226,6 +274,38 @@ namespace MediCare.Data.Migrations
                     b.HasIndex("SpecializationId");
 
                     b.ToTable("Doctors");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.DoctorReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AppointmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AppointmentId")
+                        .IsUnique();
+
+                    b.ToTable("DoctorReviews", t =>
+                        {
+                            t.HasCheckConstraint("CK_DoctorReviews_Rating", "[Rating] >= 1 AND [Rating] <= 5");
+                        });
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.DoctorSchedule", b =>
@@ -309,6 +389,50 @@ namespace MediCare.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("HomeAddresses");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.MedicalDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("MedicalRecordId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UploadedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MedicalRecordId");
+
+                    b.ToTable("MedicalDocuments");
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.MedicalRecord", b =>
@@ -473,6 +597,43 @@ namespace MediCare.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Notifications");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.NotificationPreference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("EmailEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("InAppEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NotificationType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("SmsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "NotificationType")
+                        .IsUnique();
+
+                    b.ToTable("NotificationPreferences");
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.Patient", b =>
@@ -850,6 +1011,17 @@ namespace MediCare.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("MediCare.Data.Entities.DoctorReview", b =>
+                {
+                    b.HasOne("MediCare.Data.Entities.Appointment", "Appointment")
+                        .WithMany()
+                        .HasForeignKey("AppointmentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Appointment");
+                });
+
             modelBuilder.Entity("MediCare.Data.Entities.DoctorSchedule", b =>
                 {
                     b.HasOne("MediCare.Data.Entities.Doctor", "Doctor")
@@ -870,6 +1042,17 @@ namespace MediCare.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Doctor");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.MedicalDocument", b =>
+                {
+                    b.HasOne("MediCare.Data.Entities.MedicalRecord", "MedicalRecord")
+                        .WithMany("MedicalDocuments")
+                        .HasForeignKey("MedicalRecordId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("MedicalRecord");
                 });
 
             modelBuilder.Entity("MediCare.Data.Entities.MedicalRecord", b =>
@@ -932,6 +1115,17 @@ namespace MediCare.Data.Migrations
                 {
                     b.HasOne("MediCare.Data.Entities.ApplicationUser", "User")
                         .WithMany("Notifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MediCare.Data.Entities.NotificationPreference", b =>
+                {
+                    b.HasOne("MediCare.Data.Entities.ApplicationUser", "User")
+                        .WithMany("NotificationPreferences")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
@@ -1029,6 +1223,8 @@ namespace MediCare.Data.Migrations
 
                     b.Navigation("Doctor");
 
+                    b.Navigation("NotificationPreferences");
+
                     b.Navigation("Notifications");
 
                     b.Navigation("Patient");
@@ -1053,6 +1249,8 @@ namespace MediCare.Data.Migrations
 
             modelBuilder.Entity("MediCare.Data.Entities.MedicalRecord", b =>
                 {
+                    b.Navigation("MedicalDocuments");
+
                     b.Navigation("Prescription");
                 });
 

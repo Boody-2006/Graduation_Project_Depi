@@ -14,5 +14,6 @@ namespace MediCare.Data.Entities
         public int AppointmentId { get; set; }
         public Appointment Appointment { get; set; }
         public Prescription? Prescription { get; set; }
+        public List<MedicalDocument> MedicalDocuments { get; set; } = new List<MedicalDocument>();
     }
 }

@@ -2,7 +2,7 @@
 
 ## Framework and tools
 
-The project uses xUnit with the `MediCare.Tests` test project and EF Core InMemory for isolated service and repository tests. The Person 4 appointment tests use the shared `TestDbFactory` supplied by Person 3; this change intentionally does not create another test project or change its package references.
+The project uses xUnit with the `MediCare.Tests` test project and EF Core InMemory for isolated service tests. The project definition and solution entry match the test project that Person 3 has on `Week-4-Person-3`; Person 4's appointment tests use real repositories with a small isolated in-memory fixture.
 
 ## Coverage
 
@@ -18,6 +18,6 @@ dotnet test MediCare.Tests/MediCare.Tests.csproj
 
 ## Execution result
 
-Not run in this checkout: the `MediCare.Tests` project and shared `TestDbFactory` are on Person 3's Week 4 branch and are not present on the current `main` base. The new test source is placed in that project's directory and depends on Person 3's test fixture. After integrating Person 3's branch, run the command above and record the actual result here. No test result is claimed yet.
+Attempted on 2026-12-04 with `dotnet test Project/Project_Back/MediCare/MediCare.Tests/MediCare.Tests.csproj`. Restore failed before compilation with `NU1301` because NuGet could not establish an authenticated TLS connection to `api.nuget.org` (`No credentials are available in the security package`). Therefore zero tests executed; no passing result is claimed. Re-run the command above after NuGet access is available.
 
-The reports export interface is also not available on this branch. PDF/Excel export is therefore left as an integration point for Person 3's `IReportExportService`; no competing export implementation is introduced.
+The latest available GitHub branch `Week-4-Person-3` (head `93ce106`) contains `IReportExportService`, `ReportExportService`, `ReportTable`, and the required `ClosedXML`/`QuestPDF` packages. They are not present on this Person 4 branch, and adding a duplicate exporter or merging Person 3's migration and unrelated work would violate the team ownership rules. PDF/Excel buttons and endpoints remain blocked until the shared export dependency is integrated into this branch.

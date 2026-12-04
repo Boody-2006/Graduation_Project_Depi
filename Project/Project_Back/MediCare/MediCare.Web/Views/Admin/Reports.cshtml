@@ -1,20 +1,125 @@
 @model MediCare.Services.ViewModels.ReportsViewModel
 @using System.Text.Json
-@{ ViewData["Title"] = "Reports"; }
-<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 my-4"><div><h1 class="h3 fw-bold">Reports &amp; Analytics</h1><p class="text-muted mb-0">Appointment, patient, and completed-visit revenue overview.</p></div><a class="btn btn-outline-primary" asp-action="Appointments">All appointments</a></div>
-<form method="get" class="card card-body mb-4"><div class="row g-3 align-items-end"><div class="col-md-4"><label class="form-label" for="from">From</label><input class="form-control" type="date" id="from" name="from" value="@(Model.From?.ToString("yyyy-MM-dd"))" /></div><div class="col-md-4"><label class="form-label" for="through">Through</label><input class="form-control" type="date" id="through" name="through" value="@(Model.Through?.ToString("yyyy-MM-dd"))" /></div><div class="col-md-4"><button class="btn btn-primary">Apply range</button> <a class="btn btn-outline-secondary" asp-action="Reports">Clear</a></div></div></form>
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 my-4">
+    <div>
+        <h1 class="h3 fw-bold">Reports &amp; Analytics</h1>
+        <p class="text-muted mb-0">Appointment, patient, and completed-visit revenue overview.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Appointments">All appointments</a>
+</div>
+
+<form method="get" class="card card-body mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="from">From</label>
+            <input class="form-control" type="date" id="from" name="from" value="@(Model.From?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="through">Through</label>
+            <input class="form-control" type="date" id="through" name="through" value="@(Model.Through?.ToString("yyyy-MM-dd"))" />
+        </div>
+        <div class="col-md-4">
+            <button class="btn btn-primary">Apply range</button>
+            <a class="btn btn-outline-secondary" asp-action="Reports">Clear</a>
+        </div>
+    </div>
+</form>
+
 <div asp-validation-summary="All" class="text-danger mb-3"></div>
-<div class="row g-3 mb-4"><div class="col-md-6"><div class="card card-body"><span class="text-muted">Appointments</span><strong class="display-6">@Model.TotalAppointments</strong></div></div><div class="col-md-6"><div class="card card-body"><span class="text-muted">Revenue (Done only)</span><strong class="display-6">@Model.TotalRevenue.ToString("N2") EGP</strong></div></div></div>
-<div class="row g-4"><div class="col-lg-6"><div class="card card-body"><h2 class="h5">Appointments by month and status</h2><canvas id="monthlyStatus"></canvas></div></div><div class="col-lg-6"><div class="card card-body"><h2 class="h5">Popular doctors</h2><canvas id="popularDoctors"></canvas></div></div><div class="col-lg-6"><div class="card card-body"><h2 class="h5">Popular specializations</h2><canvas id="specializations"></canvas></div></div><div class="col-lg-6"><div class="card card-body"><h2 class="h5">Patient age groups</h2><canvas id="ages"></canvas></div></div><div class="col-lg-6"><div class="card card-body"><h2 class="h5">Patient gender</h2><canvas id="genders"></canvas></div></div><div class="col-lg-6"><div class="card card-body"><h2 class="h5">Revenue per month (Done)</h2><canvas id="revenueMonth"></canvas></div></div><div class="col-lg-6"><div class="card card-body"><h2 class="h5">Revenue per doctor (Done)</h2><canvas id="revenueDoctor"></canvas></div></div></div>
-@section Scripts {<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script>
-const monthly=@Html.Raw(JsonSerializer.Serialize(Model.Months)); const statusSets=@Html.Raw(JsonSerializer.Serialize(Model.MonthlyStatus));
-const count=(items)=>({labels:items.map(x=>x.Label),data:items.map(x=>x.Count)}); const amount=(items)=>({labels:items.map(x=>x.Label),data:items.map(x=>x.Amount)});
-function bar(id, labels, datasets, money=false){new Chart(document.getElementById(id),{type:'bar',data:{labels,datasets},options:{responsive:true,plugins:{legend:{display:datasets.length>1}},scales:{y:{beginAtZero:true,ticks:money?{callback:v=>v+' EGP'}:{precision:0}}}}});}
-bar('monthlyStatus',monthly,Object.entries(statusSets).map(([label,data])=>({label,data,backgroundColor:label==='Done'?'#35a879':label==='Cancelled'?'#d4603a':'#3478a5'})));
-const pd=count(@Html.Raw(JsonSerializer.Serialize(Model.PopularDoctors))); bar('popularDoctors',pd.labels,[{label:'Appointments',data:pd.data,backgroundColor:'#3478a5'}]);
-const ps=count(@Html.Raw(JsonSerializer.Serialize(Model.PopularSpecializations))); bar('specializations',ps.labels,[{label:'Appointments',data:ps.data,backgroundColor:'#35a879'}]);
-const ages=count(@Html.Raw(JsonSerializer.Serialize(Model.AgeGroups))); new Chart(document.getElementById('ages'),{type:'doughnut',data:{labels:ages.labels,datasets:[{data:ages.data,backgroundColor:['#3478a5','#35a879','#e6a23c','#d4603a','#7c63a8']}]},options:{responsive:true}});
-const genders=count(@Html.Raw(JsonSerializer.Serialize(Model.Genders))); new Chart(document.getElementById('genders'),{type:'doughnut',data:{labels:genders.labels,datasets:[{data:genders.data}]},options:{responsive:true}});
-const rm=amount(@Html.Raw(JsonSerializer.Serialize(Model.RevenueByMonth))); bar('revenueMonth',rm.labels,[{label:'EGP',data:rm.data,backgroundColor:'#35a879'}],true);
-const rd=amount(@Html.Raw(JsonSerializer.Serialize(Model.RevenueByDoctor))); bar('revenueDoctor',rd.labels,[{label:'EGP',data:rd.data,backgroundColor:'#3478a5'}],true);
-</script>}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card card-body">
+            <span class="text-muted">Appointments</span>
+            <strong class="display-6">@Model.TotalAppointments</strong>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-body">
+            <span class="text-muted">Revenue (Done only)</span>
+            <strong class="display-6">@Model.TotalRevenue.ToString("N2") EGP</strong>
+        </div>
+    </div>
+</div>
+
+@if (Model.TotalAppointments == 0)
+{
+    <div class="alert alert-info" role="status">No appointment data matches the selected date range.</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6"><div class="card card-body"><h2 class="h5">Appointments by month and status</h2><canvas id="monthlyStatus"></canvas></div></div>
+    <div class="col-lg-6"><div class="card card-body"><h2 class="h5">Popular doctors</h2><canvas id="popularDoctors"></canvas></div></div>
+    <div class="col-lg-6"><div class="card card-body"><h2 class="h5">Popular specializations</h2><canvas id="specializations"></canvas></div></div>
+    <div class="col-lg-6"><div class="card card-body"><h2 class="h5">Patient age groups</h2><canvas id="ages"></canvas></div></div>
+    <div class="col-lg-6"><div class="card card-body"><h2 class="h5">Patient gender</h2><canvas id="genders"></canvas></div></div>
+    <div class="col-lg-6">
+        <div class="card card-body">
+            <h2 class="h5">Revenue per month (Done)</h2>
+            @if (Model.RevenueByMonth.Count == 0) { <p class="text-muted">No completed visits in this period.</p> }
+            <canvas id="revenueMonth"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card card-body">
+            <h2 class="h5">Revenue per doctor (Done)</h2>
+            @if (Model.RevenueByDoctor.Count == 0) { <p class="text-muted">No completed visits in this period.</p> }
+            <canvas id="revenueDoctor"></canvas>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const monthly = @Html.Raw(JsonSerializer.Serialize(Model.Months));
+        const statusSets = @Html.Raw(JsonSerializer.Serialize(Model.MonthlyStatus));
+        const count = items => ({ labels: items.map(x => x.Label), data: items.map(x => x.Count) });
+        const amount = items => ({ labels: items.map(x => x.Label), data: items.map(x => x.Amount) });
+
+        function bar(id, labels, datasets, money = false) {
+            new Chart(document.getElementById(id), {
+                type: 'bar',
+                data: { labels, datasets },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: datasets.length > 1 } },
+                    scales: { y: { beginAtZero: true, ticks: money ? { callback: value => `${value} EGP` } : { precision: 0 } } }
+                }
+            });
+        }
+
+        bar('monthlyStatus', monthly, Object.entries(statusSets).map(([label, data]) => ({
+            label, data,
+            backgroundColor: label === 'Done' ? '#35a879' : label === 'Cancelled' ? '#d4603a' : '#3478a5'
+        })));
+
+        const doctors = count(@Html.Raw(JsonSerializer.Serialize(Model.PopularDoctors)));
+        bar('popularDoctors', doctors.labels, [{ label: 'Appointments', data: doctors.data, backgroundColor: '#3478a5' }]);
+
+        const specializations = count(@Html.Raw(JsonSerializer.Serialize(Model.PopularSpecializations)));
+        bar('specializations', specializations.labels, [{ label: 'Appointments', data: specializations.data, backgroundColor: '#35a879' }]);
+
+        const ages = count(@Html.Raw(JsonSerializer.Serialize(Model.AgeGroups)));
+        new Chart(document.getElementById('ages'), {
+            type: 'doughnut',
+            data: { labels: ages.labels, datasets: [{ data: ages.data, backgroundColor: ['#3478a5', '#35a879', '#e6a23c', '#d4603a', '#7c63a8'] }] },
+            options: { responsive: true }
+        });
+
+        const genders = count(@Html.Raw(JsonSerializer.Serialize(Model.Genders)));
+        new Chart(document.getElementById('genders'), {
+            type: 'doughnut', data: { labels: genders.labels, datasets: [{ data: genders.data }] }, options: { responsive: true }
+        });
+
+        const revenueByMonth = amount(@Html.Raw(JsonSerializer.Serialize(Model.RevenueByMonth)));
+        bar('revenueMonth', revenueByMonth.labels, [{ label: 'EGP', data: revenueByMonth.data, backgroundColor: '#35a879' }], true);
+
+        const revenueByDoctor = amount(@Html.Raw(JsonSerializer.Serialize(Model.RevenueByDoctor)));
+        bar('revenueDoctor', revenueByDoctor.labels, [{ label: 'EGP', data: revenueByDoctor.data, backgroundColor: '#3478a5' }], true);
+    </script>
+}

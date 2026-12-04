@@ -1,7 +1,7 @@
 using MediCare.Services.Interfaces;
+using MediCare.Services.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MediCare.Services.ViewModels;
 
 namespace MediCare.Web.Controllers
 {
@@ -15,6 +15,7 @@ namespace MediCare.Web.Controllers
         private readonly IReportsService _reportsService;
         private readonly IAppointmentService _appointmentService;
 
+        /// <summary>Creates the admin controller with doctor, report, and appointment business services.</summary>
         public AdminController(IAdminDoctorService adminDoctorService, IReportsService reportsService, IAppointmentService appointmentService)
         {
             _adminDoctorService = adminDoctorService;

@@ -6,13 +6,21 @@ MediCare is an ASP.NET Core MVC clinic application. Patients book appointments a
 
 ## N-tier structure
 
-Browser (Patient / Doctor / Admin)
-  -> MediCare.Web (MVC, Controllers, Razor Views, SignalR Hub)
-  -> MediCare.Services (use cases, validation, notifications, export)
-  -> MediCare.Data (entities, repositories, Unit of Work, EF Core)
-  -> SQL Server
+```mermaid
+flowchart TD
+    Browser[Patient / Doctor / Admin] --> Web[MediCare.Web<br/>MVC, Controllers, Razor Views, SignalR]
+    Web --> Services[MediCare.Services<br/>Application workflows and business rules]
+    Services --> Data[MediCare.Data<br/>Entities, Repositories, Unit of Work, EF Core]
+    Data --> SQL[(SQL Server)]
+    Services --> Email[Email sender: Gmail or Fake]
+    Services --> SMS[SMS sender: Twilio or Fake]
+    Web --> Realtime[Local SignalR or optional Azure SignalR]
+    Web --> Reminder[ReminderBackgroundService]
+    Reminder --> Services
+```
 
 MediCare.Services calls channel interfaces implemented in MediCare.Web:
+
 - Email: Gmail SMTP when configured; otherwise the fake sender.
 - SMS: Twilio when configured; otherwise the fake sender.
 - Real-time: local SignalR by default; optional Azure SignalR when its connection string is configured.

@@ -6,6 +6,7 @@
         Confirmed,
         Rejected,
         Cancelled,
-        Rescheduled
+        Rescheduled,
+        Reminder
     }
 }

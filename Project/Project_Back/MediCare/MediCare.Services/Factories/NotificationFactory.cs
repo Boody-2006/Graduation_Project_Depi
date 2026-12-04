@@ -30,6 +30,10 @@ namespace MediCare.Services.Factories
                     ("Appointment rescheduled",
                      $"The appointment with Dr. {request.DoctorName} moved from {FormatPreviousSlot(request)} to {FormatSlot(request.AppointmentDate, request.StartTime)}."),
 
+                AppointmentNotificationEventType.Reminder =>
+                    ("Appointment reminder",
+                     $"Reminder: your appointment with Dr. {request.DoctorName} is on {FormatSlot(request.AppointmentDate, request.StartTime)}."),
+
                 _ => throw new ArgumentOutOfRangeException(
                     nameof(request.EventType),
                     request.EventType,

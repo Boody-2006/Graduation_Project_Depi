@@ -1,4 +1,3 @@
-
 using MediCare.Data;
 using MediCare.Data.Data;
 using MediCare.Data.Entities;
@@ -14,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Community;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -107,12 +107,29 @@ builder.Services.AddScoped<IMriAnalysisService, MockMriAnalysisService>();
 builder.Services.AddScoped<IMriScanService, MriScanService>();
 
 // Notifications.
-builder.Services.AddScoped<IEmailNotificationSender, FakeEmailNotificationSender>();
+var gmailAddress = builder.Configuration["Gmail:Address"];
+var gmailAppPassword = builder.Configuration["Gmail:AppPassword"];
+
+if (!string.IsNullOrWhiteSpace(gmailAddress) &&
+    !string.IsNullOrWhiteSpace(gmailAppPassword))
+{
+    builder.Services.AddScoped<
+        IEmailNotificationSender,
+        GmailSmtpEmailNotificationSender>();
+}
+else
+{
+    builder.Services.AddScoped<
+        IEmailNotificationSender,
+        FakeEmailNotificationSender>();
+}
+
 builder.Services.AddScoped<ISmsNotificationSender, FakeSmsNotificationSender>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INotificationRealtimeSender, SignalRNotificationSender>();
-builder.Services.AddScoped<IPrescriptionPdfService,PrescriptionPdfService>();
+builder.Services.AddScoped<IPrescriptionPdfService, PrescriptionPdfService>();
 builder.Services.AddSignalR();
+builder.Services.AddHostedService<ReminderBackgroundService>();
 
 builder.Services.AddControllersWithViews();
 
@@ -126,7 +143,9 @@ using (var scope = app.Services.CreateScope())
     try
     {
         await DbInitializer.SeedRolesAndAdminAsync(services);
-        if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Seed:DemoData"))
+
+        if (app.Environment.IsDevelopment() ||
+            app.Configuration.GetValue<bool>("Seed:DemoData"))
         {
             await SeedData.SeedAsync(services);
         }

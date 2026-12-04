@@ -106,6 +106,9 @@ namespace MediCare.Data.Repositories
                 a.AppointmentDate.Year, a.AppointmentDate.Month, a.Status, a.DoctorId,
                 $"Dr. {a.Doctor.User.FirstName} {a.Doctor.User.LastName}".Trim(), a.Doctor.Specialization.Name,
                 a.PatientId, a.Patient.DateOfBirth, a.Patient.User.Gender, a.Doctor.ConsultationFee))
+                .ToListAsync(cancellationToken);
+        }
+
         public async Task<IReadOnlyList<Appointment>>
             GetConfirmedWithoutReminderAsync(
                 DateTime fromDate,

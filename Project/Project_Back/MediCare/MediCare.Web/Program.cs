@@ -107,6 +107,10 @@ using (var scope = app.Services.CreateScope())
     try
     {
         await DbInitializer.SeedRolesAndAdminAsync(services);
+        if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Seed:DemoData"))
+        {
+            await SeedData.SeedAsync(services);
+        }
     }
     catch (Exception ex)
     {

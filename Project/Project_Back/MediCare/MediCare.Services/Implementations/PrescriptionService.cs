@@ -16,12 +16,6 @@ namespace MediCare.Services.Implementations
             _currentUserService = currentUserService;
         }
 
-        public async Task<Prescription?> GetByMedicalRecordIdAsync(int medicalRecordId)
-        {
-            return await _unitOfWork.Prescriptions
-                .GetByMedicalRecordIdWithItemsAsync(medicalRecordId);
-        }
-
         public async Task<Prescription> CreateAsync(Prescription prescription)
         {
             await _unitOfWork.Prescriptions.AddAsync(prescription);

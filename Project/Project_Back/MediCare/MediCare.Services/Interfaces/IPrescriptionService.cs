@@ -8,8 +8,6 @@ namespace MediCare.Services.Interfaces
 {
     public interface IPrescriptionService
     {
-        Task<Prescription?> GetByMedicalRecordIdAsync(int medicalRecordId);
-
         Task<Prescription> CreateAsync(Prescription prescription);
 
         /// <summary>Gets the prescription for print/PDF. Only the doctor or the patient of that visit can read it.</summary>

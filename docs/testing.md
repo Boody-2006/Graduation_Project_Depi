@@ -6,7 +6,7 @@ The project uses xUnit with the `MediCare.Tests` test project and EF Core InMemo
 
 ## Coverage
 
-`AppointmentServiceTests` covers booking an already occupied slot, booking during a doctor's vacation, a valid Pending-to-Confirmed transition, and rejection of an invalid Pending-to-Done transition. `ReportExportIntegrationTests` checks the PDF signature and the workbook entry in an exported Excel file. Reports use the existing database entities and repository queries; revenue is the sum of each completed appointment's doctor's `ConsultationFee`.
+`AppointmentServiceTests` covers booking an already occupied slot, booking during a doctor's vacation, a valid Pending-to-Confirmed transition, and rejection of an invalid Pending-to-Done transition. `ReportsServiceTests` checks the inclusive date range, combined admin filters, case-insensitive status matching, and that only Done appointments contribute to revenue. `ReportExportIntegrationTests` checks the PDF signature and the workbook entry in an exported Excel file. Reports query the existing database entities through repositories; revenue sums the doctor's `ConsultationFee` for Done appointments only.
 
 ## Run tests
 
@@ -18,12 +18,12 @@ dotnet test MediCare.Tests/MediCare.Tests.csproj
 
 ## Execution result
 
-Verified on 2026-12-04 from `Project/Project_Back/MediCare`:
+Verified on 2026-12-04 from `Project/Project_Back/MediCare` after updating Person 4's branch with the latest `main`:
 
-- `dotnet restore .\MediCare.slnx` succeeded. NuGet emitted `NU1900` because vulnerability metadata could not be fetched from `api.nuget.org`; package restore completed.
-- `dotnet test .\MediCare.Tests\MediCare.Tests.csproj --no-restore` succeeded: 6 passed, 0 failed, 0 skipped. The test build reported warnings, but no errors.
-- `dotnet build .\MediCare.slnx --no-restore` succeeded with 1 `NU1900` warning and 0 errors.
+- `dotnet restore .\MediCare.slnx` succeeded; all projects were up to date. NuGet emitted `NU1900` because vulnerability metadata could not be fetched from `api.nuget.org`.
+- `dotnet test .\MediCare.Tests\MediCare.Tests.csproj --no-restore` succeeded: 21 passed, 0 failed, 0 skipped.
+- `dotnet build .\MediCare.slnx --no-restore` succeeded: 0 errors and 1 `NU1900` warning. Build outputs were redirected to a temporary directory because the locally running app locks the normal output files.
 
-The PDF and Excel service tests passed as part of the six tests. Browser-level downloads and manual checks of the Admin pages were not run. The Person 3 historical-data migration and seed data were not merged or modified, so meaningful historical chart data still depends on that team integration.
+The test suite includes the PDF and Excel service checks and the reports aggregation tests. No database migration was run by Person 4. Person 3's Week 4 migration and demo seed data are now present on `main`; the local database schema and historical seed records still need to be applied by the team before database-backed pages can show those records. Browser-level downloads and manual Admin page checks have not yet been run.
 
-PDF and Excel exports use Person 3's `IReportExportService`, `ReportExportService`, and `ReportTable` from `Week-4-Person-3` (head `93ce106`). Only those three export files, their package references, and the required DI registration were integrated; no Person 3 migration or unrelated feature files were brought over. The Admin Reports page links pass the selected date range to both export endpoints.
+PDF and Excel exports use Person 3's `IReportExportService` and `ReportExportService` from the merged team implementation; no competing export service was added. The Admin Reports page passes the selected date range to both export endpoints.

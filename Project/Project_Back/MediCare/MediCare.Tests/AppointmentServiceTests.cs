@@ -20,7 +20,9 @@ public sealed class AppointmentServiceTests
         using var context = TestDbFactory.CreateContext();
         var visit = await TestDbFactory.AddVisitAsync(context);
         var date = NextWeekday(DateTime.Today.AddDays(2));
-        await AddScheduleAndAppointment(context, visit.DoctorId, visit.PatientId, date, new TimeOnly(10, 0));
+        var existingAppointment = await AddScheduleAndAppointment(context, visit.DoctorId, visit.PatientId, date, new TimeOnly(10, 0));
+        existingAppointment.Status = "pending";
+        await context.SaveChangesAsync();
         var service = CreateService(context);
 
         var result = await service.BookAppointmentAsync(visit.PatientId, new BookAppointmentVM

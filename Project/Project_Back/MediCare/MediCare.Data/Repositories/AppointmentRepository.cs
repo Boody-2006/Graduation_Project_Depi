@@ -18,7 +18,9 @@ namespace MediCare.Data.Repositories
         {
             var dayStart = date.Date;
             var dayEnd = dayStart.AddDays(1);
-            var activeStatuses = AppointmentStatus.Active;
+            var activeStatuses = AppointmentStatus.Active
+                .Select(status => status.ToLowerInvariant())
+                .ToArray();
 
             return await _context.Set<Appointment>()
                 .AsNoTracking()
@@ -26,7 +28,7 @@ namespace MediCare.Data.Repositories
                     appointment.DoctorId == doctorId &&
                     appointment.AppointmentDate >= dayStart &&
                     appointment.AppointmentDate < dayEnd &&
-                    activeStatuses.Contains(appointment.Status))
+                    activeStatuses.Contains(appointment.Status.ToLower()))
                 .ToListAsync(cancellationToken);
         }
 
@@ -58,7 +60,8 @@ namespace MediCare.Data.Repositories
 
             if (statuses != null && statuses.Count > 0)
             {
-                query = query.Where(appointment => statuses.Contains(appointment.Status));
+                var normalizedStatuses = statuses.Select(status => status.ToLowerInvariant()).ToArray();
+                query = query.Where(appointment => normalizedStatuses.Contains(appointment.Status.ToLower()));
             }
 
             if (date.HasValue)
@@ -81,7 +84,7 @@ namespace MediCare.Data.Repositories
         {
             var query = GetWithDetailsQuery();
             if (!string.IsNullOrWhiteSpace(doctorId)) query = query.Where(a => a.DoctorId == doctorId);
-            if (!string.IsNullOrWhiteSpace(status)) query = query.Where(a => a.Status == status);
+            if (!string.IsNullOrWhiteSpace(status)) query = query.Where(a => a.Status.ToLower() == status.ToLower());
             if (from.HasValue) query = query.Where(a => a.AppointmentDate >= from.Value.Date);
             if (through.HasValue) { var end = through.Value.Date.AddDays(1); query = query.Where(a => a.AppointmentDate < end); }
             return await query.OrderByDescending(a => a.AppointmentDate).ThenBy(a => a.StartTime).ToListAsync(cancellationToken);

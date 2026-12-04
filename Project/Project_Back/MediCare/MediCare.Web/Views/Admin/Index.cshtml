@@ -1,0 +1,320 @@
+@model MediCare.Services.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    int pctPending = Model.TotalAppointments > 0 ? (int)Math.Round(Model.PendingAppointments * 100.0 / Model.TotalAppointments) : 0;
+    int pctConfirmed = Model.TotalAppointments > 0 ? (int)Math.Round(Model.ConfirmedAppointments * 100.0 / Model.TotalAppointments) : 0;
+    int pctDone = Model.TotalAppointments > 0 ? (int)Math.Round(Model.CompletedAppointments * 100.0 / Model.TotalAppointments) : 0;
+    int pctCancelled = Model.TotalAppointments > 0 ? (int)Math.Round(Model.CancelledAppointments * 100.0 / Model.TotalAppointments) : 0;
+}
+
+<style>
+    .admin-stat-card {
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        border-radius: 14px !important;
+    }
+    .admin-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 26px rgba(20, 40, 60, 0.08) !important;
+    }
+    .admin-icon-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .admin-progress {
+        height: 8px;
+        border-radius: 999px;
+        background-color: #eef2f6;
+        overflow: hidden;
+    }
+    .admin-progress-bar {
+        transition: width 0.6s ease;
+        border-radius: 999px;
+    }
+</style>
+
+<partial name="_AdminNav" />
+
+<!-- Header Banner -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: #14283c;">@Model.ClinicName — Admin Overview</h1>
+        <p class="text-muted mb-0">Live summary of patients, doctors, appointments, specializations, and clinic policies.</p>
+    </div>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge rounded-pill px-3 py-2 bg-white text-dark border shadow-sm">
+            Slot: <strong>@Model.DefaultSlotMinutes min</strong> · Cancel Window: <strong>@Model.CancellationWindowHours h</strong>
+        </span>
+        <span class="badge rounded-pill px-3 py-2 bg-success-subtle text-success border border-success-subtle shadow-sm">
+            Est. Revenue: <strong>@Model.EstimatedRevenue.ToString("N0") EGP</strong>
+        </span>
+    </div>
+</div>
+
+<!-- 4 Primary KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card border shadow-sm h-100 admin-stat-card" style="border-color: #dde4ea !important;">
+            <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">Total Patients</div>
+                    <div class="h2 fw-bold mb-1" style="color: #14283c;">@Model.TotalPatients</div>
+                    <div class="small text-muted">
+                        <span class="text-success fw-semibold">@Model.ActivePatients active</span>
+                        @if (Model.BlockedPatients > 0)
+                        {
+                            <span> · <span class="text-danger fw-semibold">@Model.BlockedPatients blocked</span></span>
+                        }
+                    </div>
+                </div>
+                <div class="admin-icon-box" style="background:#e8f4f8; color:#0d6efd;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card border shadow-sm h-100 admin-stat-card" style="border-color: #dde4ea !important;">
+            <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">Total Doctors</div>
+                    <div class="h2 fw-bold mb-1" style="color: #14283c;">@Model.TotalDoctors</div>
+                    <div class="small text-muted">
+                        <span class="text-success fw-semibold">@Model.ApprovedDoctors approved</span>
+                        @if (Model.InactiveDoctors > 0)
+                        {
+                            <span> · <span class="text-secondary fw-semibold">@Model.InactiveDoctors inactive</span></span>
+                        }
+                    </div>
+                </div>
+                <div class="admin-icon-box" style="background:#eaf6f0; color:#2c8a60;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2v20M2 12h20"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card border shadow-sm h-100 admin-stat-card" style="border-color: #dde4ea !important;">
+            <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">Pending Doctors</div>
+                    <div class="h2 fw-bold mb-1" style="color: #d4603a;">@Model.PendingDoctors</div>
+                    <div class="small">
+                        <a asp-action="PendingDoctors" class="text-decoration-none fw-semibold">Review queue &rarr;</a>
+                    </div>
+                </div>
+                <div class="admin-icon-box" style="background:#fdf1ec; color:#d4603a;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-lg-3">
+        <div class="card border shadow-sm h-100 admin-stat-card" style="border-color: #dde4ea !important;">
+            <div class="card-body d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase mb-1">Today's Appointments</div>
+                    <div class="h2 fw-bold mb-1" style="color: #2c8a60;">@Model.TodaysAppointments</div>
+                    <div class="small text-muted">@DateTime.Today.ToString("dd MMM yyyy") · @Model.TotalAppointments total</div>
+                </div>
+                <div class="admin-icon-box" style="background:#eef2ff; color:#4f46e5;">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Clinic Analytics Row -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="card border shadow-sm h-100" style="border-color: #dde4ea !important; border-radius: 14px;">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center" style="border-radius: 14px 14px 0 0;">
+                <h2 class="h6 fw-bold mb-0">Appointments Breakdown</h2>
+                <span class="badge rounded-pill bg-success-subtle text-success">@Model.CompletionRatePercent% completion</span>
+            </div>
+            <div class="card-body">
+                @if (Model.TotalAppointments == 0)
+                {
+                    <div class="text-muted small py-3 text-center">
+                        No appointments booked yet. Once patients book visits, live status percentages will appear here.
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-semibold">Confirmed</span>
+                            <span class="text-muted">@Model.ConfirmedAppointments (@pctConfirmed%)</span>
+                        </div>
+                        <div class="admin-progress">
+                            <div class="admin-progress-bar bg-primary" style="width: @pctConfirmed%; height: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-semibold">Completed (Done)</span>
+                            <span class="text-muted">@Model.CompletedAppointments (@pctDone%)</span>
+                        </div>
+                        <div class="admin-progress">
+                            <div class="admin-progress-bar bg-success" style="width: @pctDone%; height: 100%;"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-semibold">Pending</span>
+                            <span class="text-muted">@Model.PendingAppointments (@pctPending%)</span>
+                        </div>
+                        <div class="admin-progress">
+                            <div class="admin-progress-bar bg-warning" style="width: @pctPending%; height: 100%;"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-semibold">Cancelled</span>
+                            <span class="text-muted">@Model.CancelledAppointments (@pctCancelled%)</span>
+                        </div>
+                        <div class="admin-progress">
+                            <div class="admin-progress-bar bg-danger" style="width: @pctCancelled%; height: 100%;"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="card border shadow-sm h-100" style="border-color: #dde4ea !important; border-radius: 14px;">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center" style="border-radius: 14px 14px 0 0;">
+                <h2 class="h6 fw-bold mb-0">Doctors by Specialization</h2>
+                <a asp-action="Specializations" class="small text-decoration-none fw-semibold">Manage &rarr;</a>
+            </div>
+            <div class="card-body">
+                @if (!Model.SpecializationBreakdown.Any())
+                {
+                    <p class="text-muted small mb-0">No specializations configured yet.</p>
+                }
+                else
+                {
+                    @foreach (var spec in Model.SpecializationBreakdown)
+                    {
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="fw-semibold">@spec.Name</span>
+                                <span class="text-muted">@spec.DoctorCount doctor(s) (@spec.Percentage%)</span>
+                            </div>
+                            <div class="admin-progress">
+                                <div class="admin-progress-bar" style="width: @spec.Percentage%; height: 100%; background-color: #2c8a60;"></div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Management Menu -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6 col-lg-3">
+        <a asp-action="Doctors" class="card border shadow-sm text-decoration-none h-100 admin-stat-card" style="border-color: #dde4ea !important;">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-1" style="color: #14283c;">Manage Doctors</h2>
+                <p class="small text-muted mb-0">Edit profiles, change specializations, and activate or deactivate accounts.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+        <a asp-action="Patients" class="card border shadow-sm text-decoration-none h-100 admin-stat-card" style="border-color: #dde4ea !important;">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-1" style="color: #14283c;">Manage Patients</h2>
+                <p class="small text-muted mb-0">Search patient accounts and block or unblock portal access.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+        <a asp-action="Specializations" class="card border shadow-sm text-decoration-none h-100 admin-stat-card" style="border-color: #dde4ea !important;">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-1" style="color: #14283c;">Specializations (@Model.TotalSpecializations)</h2>
+                <p class="small text-muted mb-0">Add, edit, or safely remove medical specializations.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+        <a asp-action="Settings" class="card border shadow-sm text-decoration-none h-100 admin-stat-card" style="border-color: #dde4ea !important;">
+            <div class="card-body">
+                <h2 class="h6 fw-bold mb-1" style="color: #14283c;">Clinic Settings</h2>
+                <p class="small text-muted mb-0">Configure clinic contact info, slot length, and cancellation window.</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Pending Doctors -->
+<div class="card border shadow-sm" style="border-color: #dde4ea !important; border-radius: 14px;">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center" style="border-radius: 14px 14px 0 0;">
+        <h2 class="h6 fw-bold mb-0">Recent Pending Doctor Requests</h2>
+        <a asp-action="PendingDoctors" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        @if (!Model.RecentPendingDoctors.Any())
+        {
+            <p class="text-muted p-4 mb-0">All caught up! No pending doctor approvals.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Specialization</th>
+                            <th>City</th>
+                            <th>Fee</th>
+                            <th class="text-end">Quick Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var doc in Model.RecentPendingDoctors)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@doc.FullName</div>
+                                    <div class="small text-muted">@doc.Email</div>
+                                </td>
+                                <td>@doc.SpecializationName</td>
+                                <td>@doc.City</td>
+                                <td>@doc.ConsultationFee.ToString("N0") EGP</td>
+                                <td class="text-end">
+                                    <form asp-action="ApproveDoctor" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@doc.DoctorId" />
+                                        <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Admin")" />
+                                        <button type="submit" class="btn btn-sm btn-success px-3">Approve</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

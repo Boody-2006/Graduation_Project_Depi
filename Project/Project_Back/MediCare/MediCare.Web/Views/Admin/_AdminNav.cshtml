@@ -1,0 +1,31 @@
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<nav aria-label="Admin navigation" class="mb-4">
+    <ul class="nav nav-pills flex-wrap gap-2 p-2 bg-white border rounded-3 shadow-sm" style="border-color: #dde4ea !important;">
+        <li class="nav-item">
+            <a class="nav-link @(currentAction == "Index" ? "active" : "text-dark")"
+               asp-controller="Admin" asp-action="Index">Dashboard</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentAction == "PendingDoctors" ? "active" : "text-dark")"
+               asp-controller="Admin" asp-action="PendingDoctors">Approvals</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentAction == "Doctors" || currentAction == "EditDoctor" ? "active" : "text-dark")"
+               asp-controller="Admin" asp-action="Doctors">Manage Doctors</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentAction == "Patients" ? "active" : "text-dark")"
+               asp-controller="Admin" asp-action="Patients">Manage Patients</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentAction == "Specializations" ? "active" : "text-dark")"
+               asp-controller="Admin" asp-action="Specializations">Specializations</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link @(currentAction == "Settings" ? "active" : "text-dark")"
+               asp-controller="Admin" asp-action="Settings">Clinic Settings</a>
+        </li>
+    </ul>
+</nav>

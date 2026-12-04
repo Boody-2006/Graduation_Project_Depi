@@ -1,0 +1,115 @@
+@model MediCare.Services.ViewModels.AdminManagePatientsViewModel
+@{
+    ViewData["Title"] = "Manage Patients";
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: #14283c;">Manage Patients &amp; Access</h1>
+        <p class="text-muted mb-0">Search patient accounts and block or unblock portal login access.</p>
+    </div>
+    <span class="badge rounded-pill px-3 py-2 bg-light text-dark border">@Model.Patients.Count patient(s)</span>
+</div>
+
+<!-- Search & Filter -->
+<form method="get" asp-action="Patients" class="card border shadow-sm mb-4" style="border-color: #dde4ea !important;">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-6">
+                <label for="searchTerm" class="form-label small fw-semibold">Search Patients</label>
+                <input type="text" id="searchTerm" name="searchTerm" value="@Model.SearchTerm"
+                       class="form-control" placeholder="Search by name, email, or phone..." />
+            </div>
+            <div class="col-12 col-md-4">
+                <label for="statusFilter" class="form-label small fw-semibold">Access Status</label>
+                <select id="statusFilter" name="statusFilter" class="form-select">
+                    <option value="all" selected="@(Model.StatusFilter == "all")">All Patients</option>
+                    <option value="active" selected="@(Model.StatusFilter == "active")">Active Only</option>
+                    <option value="blocked" selected="@(Model.StatusFilter == "blocked")">Blocked Only</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Patients Table -->
+<div class="card border shadow-sm" style="border-color: #dde4ea !important;">
+    <div class="card-body p-0">
+        @if (!Model.Patients.Any())
+        {
+            <p class="text-muted p-4 mb-0">No patients matched your search criteria.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Patient</th>
+                            <th>Age / Gender</th>
+                            <th>Appointments</th>
+                            <th>Registered</th>
+                            <th>Status</th>
+                            <th class="text-end">Access Control</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var patient in Model.Patients)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@patient.FullName</div>
+                                    <div class="small text-muted">
+                                        @patient.Email
+                                        @(!string.IsNullOrWhiteSpace(patient.PhoneNumber) ? $" · {patient.PhoneNumber}" : "")
+                                    </div>
+                                </td>
+                                <td>
+                                    <span>@patient.Age yrs</span>
+                                    @if (!string.IsNullOrWhiteSpace(patient.Gender))
+                                    {
+                                        <span class="text-muted small"> · @patient.Gender</span>
+                                    }
+                                </td>
+                                <td>@patient.TotalAppointments</td>
+                                <td class="text-muted small">@patient.CreatedAt.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    @if (patient.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger">Blocked</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <form asp-action="TogglePatientActive" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@patient.PatientId" />
+                                        @if (patient.IsActive)
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-danger px-3"
+                                                    onclick="return confirm('Block @patient.FullName? They will not be able to log in.');">
+                                                Block
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="submit" class="btn btn-sm btn-outline-success px-3">Unblock</button>
+                                        }
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

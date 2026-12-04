@@ -28,6 +28,9 @@ namespace MediCare.Services.Interfaces
         /// <summary>Patient or doctor of the appointment cancels it (Pending / Confirmed -> Cancelled).</summary>
         Task<AppointmentResult> CancelAsync(int appointmentId, string userId, string? reason = null);
 
+        /// <summary>Admin status change routed through the same existing transition and cancellation rules; rescheduling is intentionally excluded.</summary>
+        Task<AppointmentResult> ChangeStatusByAdminAsync(int appointmentId, string newStatus, string? reason = null);
+
         /// <summary>
         /// Patient moves the appointment to a new slot. The old one becomes Rescheduled and a new
         /// Pending one is created that keeps RescheduledFromId.

@@ -18,15 +18,21 @@ namespace MediCare.Web.Controllers
         private readonly IAdminPatientService _adminPatientService;
         private readonly IAdminSpecializationService _specializationService;
         private readonly IClinicSettingsService _clinicSettingsService;
+        private readonly IReportsService _reportsService;
+        private readonly IReportExportService _reportExportService;
+        private readonly IAppointmentService _appointmentService;
         private readonly ILogger<AdminController> _logger;
 
-        /// <summary>Initializes a new instance of <see cref="AdminController"/>.</summary>
+        /// <summary>Initializes the admin controller with dashboard, admin-management, reporting, appointment, and logging services.</summary>
         public AdminController(
             IAdminDashboardService dashboardService,
             IAdminDoctorService adminDoctorService,
             IAdminPatientService adminPatientService,
             IAdminSpecializationService specializationService,
             IClinicSettingsService clinicSettingsService,
+            IReportsService reportsService,
+            IReportExportService reportExportService,
+            IAppointmentService appointmentService,
             ILogger<AdminController> logger)
         {
             _dashboardService = dashboardService;
@@ -34,7 +40,95 @@ namespace MediCare.Web.Controllers
             _adminPatientService = adminPatientService;
             _specializationService = specializationService;
             _clinicSettingsService = clinicSettingsService;
+            _reportsService = reportsService;
+            _reportExportService = reportExportService;
+            _appointmentService = appointmentService;
             _logger = logger;
+        }
+
+        /// <summary>Displays database-backed admin analytics for the selected date range.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Reports(DateTime? from, DateTime? through, CancellationToken cancellationToken)
+        {
+            if (from.HasValue && through.HasValue && from > through) ModelState.AddModelError(string.Empty, "Start date must be before end date.");
+            var model = await _reportsService.GetReportsAsync(from, through, cancellationToken);
+            return View(model);
+        }
+
+        /// <summary>Exports the selected, filtered analytics data to a PDF file.</summary>
+        [HttpGet]
+        public async Task<IActionResult> ExportReportsPdf(DateTime? from, DateTime? through, CancellationToken cancellationToken)
+        {
+            var model = await _reportsService.GetReportsAsync(from, through, cancellationToken);
+            var bytes = _reportExportService.ExportToPdf(CreateReportTable(model));
+            return File(bytes, ReportContentTypes.Pdf, CreateReportFileName("pdf"));
+        }
+
+        /// <summary>Exports the selected, filtered analytics data to an Excel workbook.</summary>
+        [HttpGet]
+        public async Task<IActionResult> ExportReportsExcel(DateTime? from, DateTime? through, CancellationToken cancellationToken)
+        {
+            var model = await _reportsService.GetReportsAsync(from, through, cancellationToken);
+            var bytes = _reportExportService.ExportToExcel(CreateReportTable(model));
+            return File(bytes, ReportContentTypes.Excel, CreateReportFileName("xlsx"));
+        }
+
+        private static ReportTable CreateReportTable(ReportsViewModel model)
+        {
+            var range = model.From.HasValue || model.Through.HasValue
+                ? $"{model.From?.ToString("yyyy-MM-dd") ?? "Beginning"} to {model.Through?.ToString("yyyy-MM-dd") ?? "No end date"}"
+                : "All dates";
+            var table = new ReportTable
+            {
+                Title = "MediCare Analytics Report",
+                Subtitle = $"Date range: {range}",
+                Columns = ["Report section", "Item", "Appointments", "Revenue (EGP)"]
+            };
+
+            table.Rows.Add(["Summary", "All appointments", model.TotalAppointments, model.TotalRevenue]);
+            foreach (var month in model.Months.Select((label, index) => (label, index)))
+            {
+                foreach (var status in model.MonthlyStatus)
+                {
+                    var count = month.index < status.Value.Count ? status.Value[month.index] : 0;
+                    table.Rows.Add(["Monthly appointments", $"{month.label} / {status.Key}", count, null]);
+                }
+            }
+            foreach (var item in model.PopularDoctors)
+                table.Rows.Add(["Popular doctors", item.Label, item.Count, null]);
+            foreach (var item in model.PopularSpecializations)
+                table.Rows.Add(["Popular specializations", item.Label, item.Count, null]);
+            foreach (var item in model.AgeGroups)
+                table.Rows.Add(["Patient age groups", item.Label, item.Count, null]);
+            foreach (var item in model.Genders)
+                table.Rows.Add(["Patient gender", item.Label, item.Count, null]);
+            foreach (var item in model.RevenueByMonth)
+                table.Rows.Add(["Revenue by month (Done only)", item.Label, null, item.Amount]);
+            foreach (var item in model.RevenueByDoctor)
+                table.Rows.Add(["Revenue by doctor (Done only)", item.Label, null, item.Amount]);
+
+            return table;
+        }
+
+        private static string CreateReportFileName(string extension) => $"medicare-report-{DateTime.UtcNow:yyyyMMdd-HHmmss}.{extension}";
+
+        /// <summary>Displays all appointments and applies the selected filters.</summary>
+        [HttpGet]
+        public async Task<IActionResult> Appointments(string? doctorId, string? status, DateTime? from, DateTime? through, CancellationToken cancellationToken)
+        {
+            if (from.HasValue && through.HasValue && from > through) ModelState.AddModelError(string.Empty, "Start date must be before end date.");
+            var model = await _reportsService.GetAppointmentsAsync(doctorId, status, from, through, cancellationToken);
+            return View(model);
+        }
+
+        /// <summary>Changes appointment status using AppointmentService's established business rules.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeAppointmentStatus(int id, string status, string? reason, string? doctorId, string? currentStatus, DateTime? from, DateTime? through)
+        {
+            var result = await _appointmentService.ChangeStatusByAdminAsync(id, status, reason);
+            TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Appointment status updated." : string.Join(" ", result.Errors);
+            return RedirectToAction(nameof(Appointments), new { doctorId, status = currentStatus, from, through });
         }
 
         /// <summary>Displays the Admin Home dashboard with clinic counters and quick navigation.</summary>

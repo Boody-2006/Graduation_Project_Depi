@@ -16,6 +16,16 @@ namespace MediCare.Data.Repositories
             return await GetApprovedDoctorsQuery().ToListAsync(cancellationToken);
         }
 
+        /// <summary>Returns all doctors including unapproved accounts for admin filters.</summary>
+        public async Task<IReadOnlyList<Doctor>> GetAllForAdminAsync(CancellationToken cancellationToken = default)
+        {
+            return await _context.Set<Doctor>().AsNoTracking()
+                .Include(doctor => doctor.User)
+                .Include(doctor => doctor.Specialization)
+                .OrderBy(doctor => doctor.User.LastName).ThenBy(doctor => doctor.User.FirstName)
+                .ToListAsync(cancellationToken);
+        }
+
         public async Task<IReadOnlyList<Doctor>> SearchAsync(
             string? name = null,
             int? specializationId = null,

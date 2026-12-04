@@ -36,6 +36,11 @@ namespace MediCare.Data.Repositories
             DateTime? date = null,
             CancellationToken cancellationToken = default);
 
+        /// <summary>Returns filtered appointments with related doctor, patient, and specialization data for admin reports.</summary>
+        Task<IReadOnlyList<Appointment>> GetForAdminAsync(string? doctorId, string? status, DateTime? from, DateTime? through, CancellationToken cancellationToken = default);
+
+        /// <summary>Projects report fields for an optional date range without materializing appointment entity graphs.</summary>
+        Task<IReadOnlyList<AppointmentReportRow>> GetReportRowsAsync(DateTime? from, DateTime? through, CancellationToken cancellationToken = default);
         /// <summary>
         /// Gets confirmed appointments in the supplied date range that have not been reminded.
         /// Returned appointments are tracked so ReminderSentAt can be updated.

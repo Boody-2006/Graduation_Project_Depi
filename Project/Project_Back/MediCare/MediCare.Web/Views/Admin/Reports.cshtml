@@ -9,7 +9,11 @@
         <h1 class="h3 fw-bold">Reports &amp; Analytics</h1>
         <p class="text-muted mb-0">Appointment, patient, and completed-visit revenue overview.</p>
     </div>
-    <a class="btn btn-outline-primary" asp-action="Appointments">All appointments</a>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-action="ExportReportsPdf" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-through="@Model.Through?.ToString("yyyy-MM-dd")">Export PDF</a>
+        <a class="btn btn-outline-secondary" asp-action="ExportReportsExcel" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")" asp-route-through="@Model.Through?.ToString("yyyy-MM-dd")">Export Excel</a>
+        <a class="btn btn-outline-primary" asp-action="Appointments">All appointments</a>
+    </div>
 </div>
 
 <form method="get" class="card card-body mb-4">

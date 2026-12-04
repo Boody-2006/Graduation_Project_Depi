@@ -68,6 +68,7 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IAdminDoctorService, AdminDoctorService>();
 builder.Services.AddScoped<IReportsService, ReportsService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<IReportExportService, ReportExportService>();
 
 // Medical records, prescriptions, and MRI repositories/services.
 builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();

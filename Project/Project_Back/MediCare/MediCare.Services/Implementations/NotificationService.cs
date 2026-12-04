@@ -1,4 +1,5 @@
-﻿using MediCare.Data.Entities;
+﻿
+using MediCare.Data.Entities;
 using MediCare.Data.UnitOfWork;
 using MediCare.Services.Factories;
 using MediCare.Services.Interfaces;
@@ -10,6 +11,7 @@ namespace MediCare.Services.Implementations
     public class NotificationService : INotificationService
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly INotificationPreferenceService _preferenceService;
         private readonly INotificationRealtimeSender _realtimeSender;
         private readonly IEmailNotificationSender _emailSender;
         private readonly ISmsNotificationSender _smsSender;
@@ -17,12 +19,14 @@ namespace MediCare.Services.Implementations
 
         public NotificationService(
             IUnitOfWork unitOfWork,
+            INotificationPreferenceService preferenceService,
             INotificationRealtimeSender realtimeSender,
             IEmailNotificationSender emailSender,
             ISmsNotificationSender smsSender,
             ILogger<NotificationService> logger)
         {
             _unitOfWork = unitOfWork;
+            _preferenceService = preferenceService;
             _realtimeSender = realtimeSender;
             _emailSender = emailSender;
             _smsSender = smsSender;
@@ -57,44 +61,78 @@ namespace MediCare.Services.Implementations
                 var entity =
                     NotificationFactory.CreateAppointmentNotification(request);
 
-                await _unitOfWork.Notifications.AddAsync(
-                    entity,
+                var userId = request.RecipientUserId;
+                var eventType = request.EventType;
+
+                var inAppEnabled = await _preferenceService.IsEnabledAsync(
+                    userId,
+                    eventType,
+                    NotificationChannel.InApp,
                     cancellationToken);
 
-                await _unitOfWork.SaveChangesAsync(cancellationToken);
+                var emailEnabled = await _preferenceService.IsEnabledAsync(
+                    userId,
+                    eventType,
+                    NotificationChannel.Email,
+                    cancellationToken);
 
-var pushMessage = MapToPushMessage(entity);
+                var smsEnabled = await _preferenceService.IsEnabledAsync(
+                    userId,
+                    eventType,
+                    NotificationChannel.Sms,
+                    cancellationToken);
 
-try
-{
-    await _realtimeSender.SendToUserAsync(
-        entity.UserId,
-        pushMessage,
-        cancellationToken);
-}
-catch (Exception exception)
-{
-    // الإشعار محفوظ بالفعل؛ فشل الإرسال اللحظي لا يلغي الحفظ.
-    _logger.LogWarning(
-        exception,
-        "Saved notification {NotificationId} for appointment {AppointmentId}, but realtime delivery failed.",
-        entity.Id,
-        request.AppointmentId);
-}
+                if (!inAppEnabled && !emailEnabled && !smsEnabled)
+                {
+                    _logger.LogInformation(
+                        "All notification channels are disabled for user {UserId} and event {EventType}.",
+                        userId,
+                        eventType);
 
-await SendEmailSafelyAsync(entity, cancellationToken);
-await SendSmsSafelyAsync(entity, cancellationToken);
+                    return true;
+                }
 
-return true;
+                if (inAppEnabled)
+                {
+                    await _unitOfWork.Notifications.AddAsync(
+                        entity,
+                        cancellationToken);
+
+                    await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+                    await SendRealtimeSafelyAsync(
+                        entity,
+                        cancellationToken);
+                }
+
+                if (emailEnabled)
+                {
+                    await SendEmailSafelyAsync(
+                        entity,
+                        cancellationToken);
+                }
+
+                if (smsEnabled)
+                {
+                    await SendSmsSafelyAsync(
+                        entity,
+                        cancellationToken);
+                }
+
+                return true;
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
             }
             catch (Exception exception)
             {
-                // Notification failures must not make a saved appointment
-                // appear to have failed.
                 _logger.LogError(
                     exception,
                     "Could not process notification for appointment {AppointmentId}.",
                     request?.AppointmentId);
+
                 return false;
             }
         }
@@ -162,12 +200,18 @@ return true;
                     notification.Message,
                     cancellationToken);
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception exception)
             {
                 _logger.LogError(
                     exception,
-                    "Fake email notification failed for notification {NotificationId}.",
-                    notification.Id);
+                    "Email notification failed for appointment {AppointmentId} and user {UserId}.",
+                    notification.AppointmentId,
+                    notification.UserId);
             }
         }
 
@@ -182,12 +226,18 @@ return true;
                     $"{notification.Title}: {notification.Message}",
                     cancellationToken);
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception exception)
             {
                 _logger.LogError(
                     exception,
-                    "Fake SMS notification failed for notification {NotificationId}.",
-                    notification.Id);
+                    "SMS notification failed for appointment {AppointmentId} and user {UserId}.",
+                    notification.AppointmentId,
+                    notification.UserId);
             }
         }
 
@@ -202,12 +252,18 @@ return true;
                     MapToPushMessage(notification),
                     cancellationToken);
             }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
             catch (Exception exception)
             {
-                _logger.LogError(
+                _logger.LogWarning(
                     exception,
-                    "Realtime notification failed for notification {NotificationId}.",
-                    notification.Id);
+                    "Saved notification {NotificationId} for appointment {AppointmentId}, but realtime delivery failed.",
+                    notification.Id,
+                    notification.AppointmentId);
             }
         }
 

@@ -48,6 +48,7 @@
                         <th>Diagnosis</th>
                         <th>Treatment Notes</th>
                         <th>Appointment ID</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
@@ -83,6 +84,17 @@
 
                             <td>
                                 #@record.AppointmentId
+                            </td>
+                            <td class="text-nowrap">
+                                <a asp-controller="Prescription" asp-action="Print"
+                                   asp-route-medicalRecordId="@record.Id"
+                                   class="btn btn-sm btn-outline-primary">Prescription</a>
+                                <a asp-controller="Prescription" asp-action="DownloadPdf"
+                                   asp-route-medicalRecordId="@record.Id"
+                                   class="btn btn-sm btn-outline-secondary">PDF</a>
+                                <a asp-controller="MedicalDocuments" asp-action="Index"
+                                   asp-route-medicalRecordId="@record.Id"
+                                   class="btn btn-sm btn-outline-secondary">Documents</a>
                             </td>
                         </tr>
                     }

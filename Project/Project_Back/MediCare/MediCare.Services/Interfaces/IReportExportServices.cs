@@ -1,8 +1,7 @@
-using MediCare.Services.ViewModels;
+﻿using MediCare.Services.ViewModels;
 
 namespace MediCare.Services.Interfaces
 {
-    /// <summary>Exports prepared analytics report tables to supported file formats.</summary>
     public interface IReportExportService
     {
         /// <summary>Builds a PDF (landscape when more than 5 columns).</summary>
@@ -14,9 +13,10 @@ namespace MediCare.Services.Interfaces
     /// <summary>Content types to use when returning an exported file.</summary>
     public static class ReportContentTypes
     {
-        /// <summary>Gets the MIME content type for PDF documents.</summary>
         public const string Pdf = "application/pdf";
-        /// <summary>Gets the MIME content type for Excel workbooks.</summary>
         public const string Excel = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
     }
+
+    /// <summary>Turns a ReportTable into a PDF or an Excel file.</summary>
+
 }

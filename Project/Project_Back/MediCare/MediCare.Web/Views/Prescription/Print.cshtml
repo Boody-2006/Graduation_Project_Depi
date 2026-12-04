@@ -1,0 +1,81 @@
+﻿@model MediCare.Services.ViewModels.PrescriptionPrintViewModel
+
+@{
+    ViewData["Title"] = "Prescription";
+}
+
+<style>
+    .rx-actions { max-width: 800px; margin: 20px auto 0; display: flex; gap: 10px; }
+    .rx-btn { display: inline-block; padding: 8px 16px; border: 1px solid #0d6efd; border-radius: 6px;
+              background: #0d6efd; color: #fff; text-decoration: none; cursor: pointer; font-size: 14px; }
+    .rx-btn.rx-secondary { background: transparent; color: #0d6efd; }
+    .rx-sheet { max-width: 800px; margin: 16px auto 40px; padding: 40px; background: #fff; color: #000;
+                border: 1px solid #ccc; border-radius: 6px; }
+    .rx-sheet h1 { text-align: center; margin: 0; font-size: 28px; }
+    .rx-sheet h2 { text-align: center; margin: 4px 0 16px; font-size: 18px; font-weight: normal; }
+    .rx-sheet hr { border: 0; border-top: 1px solid #000; margin: 12px 0 20px; }
+    .rx-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .rx-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .rx-table th, .rx-table td { border: 1px solid #999; padding: 6px 8px; text-align: left; }
+    .rx-table th { background: #eee; }
+    .rx-sign { margin-top: 50px; text-align: right; }
+
+    @@media print {
+        header.hd, footer.ft, .no-print { display: none !important; }
+        body { background: #fff !important; }
+        .rx-sheet { border: 0; margin: 0; padding: 0; max-width: none; }
+    }
+</style>
+
+<div class="rx-actions no-print">
+    <button type="button" class="rx-btn" onclick="window.print()">Print</button>
+    <a class="rx-btn rx-secondary" asp-action="DownloadPdf"
+       asp-route-medicalRecordId="@Model.MedicalRecordId">Download PDF</a>
+    <button type="button" class="rx-btn rx-secondary" onclick="history.back()">Back</button>
+</div>
+
+<div class="rx-sheet">
+    <h1>MediCare</h1>
+    <h2>Medical Prescription</h2>
+    <hr />
+
+    <div class="rx-meta">
+        <div><strong>Patient:</strong> @Model.PatientName (@Model.PatientAge years)</div>
+        <div><strong>Date:</strong> @Model.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</div>
+    </div>
+    <div class="rx-meta">
+        <div>
+            <strong>Doctor:</strong> Dr. @Model.DoctorName
+            @if (!string.IsNullOrWhiteSpace(Model.DoctorSpecialization))
+            {
+                <span> - @Model.DoctorSpecialization</span>
+            }
+        </div>
+        <div><strong>No:</strong> @Model.PrescriptionId</div>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Diagnosis))
+    {
+        <div class="rx-meta"><div><strong>Diagnosis:</strong> @Model.Diagnosis</div></div>
+    }
+
+    <table class="rx-table">
+        <thead>
+            <tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th><th>Instructions</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.MedicationName</td>
+                    <td>@item.Dosage</td>
+                    <td>@item.Frequency</td>
+                    <td>@item.Duration</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Instructions) ? "-" : item.Instructions)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="rx-sign">Doctor's signature: ______________________</div>
+</div>

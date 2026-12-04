@@ -1,4 +1,5 @@
-﻿using MediCare.Data.Entities;
+﻿
+using MediCare.Data.Entities;
 using MediCare.Data.UnitOfWork;
 using MediCare.Services.Interfaces;
 using MediCare.Services.ViewModels;
@@ -63,6 +64,41 @@ namespace MediCare.Services.Implementations
                     Status = a.Status,
                     Type = a.Type,
                     Fee = a.Fee
+                })
+                .ToList();
+        }
+
+        // ==========================================
+        // Doctor Calendar
+        // ==========================================
+
+        public async Task<List<DoctorCalendarAppointmentVM>> GetCalendarAppointmentsAsync(
+            string doctorId,
+            DateTime startDate,
+            DateTime endDate)
+        {
+            if (string.IsNullOrWhiteSpace(doctorId) || startDate.Date > endDate.Date)
+                return new List<DoctorCalendarAppointmentVM>();
+
+            var appointments = await _unitOfWork.Appointments
+                .GetByDoctorAsync(doctorId);
+
+            return appointments
+                .Where(a =>
+                    a.AppointmentDate.Date >= startDate.Date &&
+                    a.AppointmentDate.Date <= endDate.Date)
+                .OrderBy(a => a.AppointmentDate)
+                .ThenBy(a => a.StartTime)
+                .Select(a => new DoctorCalendarAppointmentVM
+                {
+                    Id = a.Id,
+                    PatientName = a.Patient?.User != null
+                        ? $"{a.Patient.User.FirstName} {a.Patient.User.LastName}".Trim()
+                        : "Unknown Patient",
+                    AppointmentDate = a.AppointmentDate,
+                    StartTime = a.StartTime,
+                    Type = a.Type,
+                    Status = a.Status
                 })
                 .ToList();
         }

@@ -13,15 +13,14 @@
         public decimal Fee { get; set; }
         public string PaymentStatus { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
+        public DateTime? ReminderSentAt { get; set; }
         public string DoctorId { get; set; }
         public Doctor Doctor { get; set; }
         public string PatientId { get; set; }
         public Patient Patient { get; set; }
         public MedicalRecord MedicalRecord { get; set; }
         public int? RescheduledFromId { get; set; }
-
         public Appointment? RescheduledFrom { get; set; }
-
         public Appointment? RescheduledTo { get; set; }
     }
 }

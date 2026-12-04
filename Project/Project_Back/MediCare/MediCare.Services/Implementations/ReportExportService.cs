@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using ClosedXML.Excel;
 using MediCare.Services.Interfaces;
 using MediCare.Services.ViewModels;
@@ -16,7 +16,6 @@ namespace MediCare.Services.Implementations
             QuestPDF.Settings.License = LicenseType.Community;
         }
 
-        /// <inheritdoc />
         public byte[] ExportToPdf(ReportTable table)
         {
             Validate(table);
@@ -64,7 +63,6 @@ namespace MediCare.Services.Implementations
             }).GeneratePdf();
         }
 
-        /// <inheritdoc />
         public byte[] ExportToExcel(ReportTable table)
         {
             Validate(table);

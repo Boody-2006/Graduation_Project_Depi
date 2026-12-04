@@ -1,0 +1,80 @@
+@model MediCare.Services.ViewModels.AdminEditDoctorViewModel
+@{
+    ViewData["Title"] = "Edit Doctor";
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: #14283c;">Edit Doctor Profile</h1>
+        <p class="text-muted mb-0">Update profile details and specialization for <strong>@Model.Email</strong>.</p>
+    </div>
+    <a asp-action="Doctors" class="btn btn-outline-secondary btn-sm">&larr; Back to Doctors</a>
+</div>
+
+<div class="card border shadow-sm" style="border-color: #dde4ea !important; max-width: 760px;">
+    <div class="card-body p-4">
+        <form asp-action="EditDoctor" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="DoctorId" />
+            <input type="hidden" asp-for="Email" />
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <label asp-for="FirstName" class="form-label fw-semibold"></label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="LastName" class="form-label fw-semibold"></label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="SpecializationId" class="form-label fw-semibold"></label>
+                    <select asp-for="SpecializationId" class="form-select">
+                        @foreach (var spec in Model.Specializations)
+                        {
+                            <option value="@spec.Id">@spec.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="SpecializationId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="City" class="form-label fw-semibold"></label>
+                    <input asp-for="City" class="form-control" />
+                    <span asp-validation-for="City" class="text-danger small"></span>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label asp-for="ConsultationFee" class="form-label fw-semibold"></label>
+                    <input asp-for="ConsultationFee" class="form-control" type="number" step="0.01" min="0" />
+                    <span asp-validation-for="ConsultationFee" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Address" class="form-label fw-semibold"></label>
+                    <input asp-for="Address" class="form-control" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                <a asp-action="Doctors" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,136 @@
+@model MediCare.Services.ViewModels.AdminManageDoctorsViewModel
+@{
+    ViewData["Title"] = "Manage Doctors";
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: #14283c;">Manage Doctors</h1>
+        <p class="text-muted mb-0">Edit doctor profiles, change specializations, and activate or deactivate accounts.</p>
+    </div>
+    <span class="badge rounded-pill px-3 py-2 bg-light text-dark border">@Model.Doctors.Count doctor(s)</span>
+</div>
+
+<!-- Search & Filter -->
+<form method="get" asp-action="Doctors" class="card border shadow-sm mb-4" style="border-color: #dde4ea !important;">
+    <div class="card-body">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-4">
+                <label for="searchTerm" class="form-label small fw-semibold">Search</label>
+                <input type="text" id="searchTerm" name="searchTerm" value="@Model.SearchTerm"
+                       class="form-control" placeholder="Name, email, or city..." />
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="specializationId" class="form-label small fw-semibold">Specialization</label>
+                <select id="specializationId" name="specializationId" class="form-select">
+                    <option value="">All Specializations</option>
+                    @foreach (var spec in Model.Specializations)
+                    {
+                        <option value="@spec.Id" selected="@(Model.SpecializationId == spec.Id)">@spec.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 col-md-3">
+                <label for="statusFilter" class="form-label small fw-semibold">Status</label>
+                <select id="statusFilter" name="statusFilter" class="form-select">
+                    <option value="all" selected="@(Model.StatusFilter == "all")">All Statuses</option>
+                    <option value="active" selected="@(Model.StatusFilter == "active")">Active &amp; Approved</option>
+                    <option value="inactive" selected="@(Model.StatusFilter == "inactive")">Deactivated</option>
+                    <option value="pending" selected="@(Model.StatusFilter == "pending")">Pending Approval</option>
+                    <option value="rejected" selected="@(Model.StatusFilter == "rejected")">Rejected</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Doctors Table -->
+<div class="card border shadow-sm" style="border-color: #dde4ea !important;">
+    <div class="card-body p-0">
+        @if (!Model.Doctors.Any())
+        {
+            <p class="text-muted p-4 mb-0">No doctors matched your filter criteria.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Specialization</th>
+                            <th>City</th>
+                            <th>Fee</th>
+                            <th>Approval</th>
+                            <th>Account</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var doc in Model.Doctors)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@doc.FullName</div>
+                                    <div class="small text-muted">@doc.Email @(!string.IsNullOrWhiteSpace(doc.PhoneNumber) ? $"· {doc.PhoneNumber}" : "")</div>
+                                </td>
+                                <td>@doc.SpecializationName</td>
+                                <td>@doc.City</td>
+                                <td>@doc.ConsultationFee.ToString("N0") EGP</td>
+                                <td>
+                                    @if (doc.ApprovalStatus == "Approved")
+                                    {
+                                        <span class="badge" style="background:#eaf6f0;color:#2c8a60;">Approved</span>
+                                    }
+                                    else if (doc.ApprovalStatus == "Pending")
+                                    {
+                                        <span class="badge" style="background:#fdf1ec;color:#d4603a;">Pending</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger">Rejected</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (doc.IsActive)
+                                    {
+                                        <span class="badge bg-success-subtle text-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary">Deactivated</span>
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a asp-action="EditDoctor" asp-route-id="@doc.DoctorId" class="btn btn-sm btn-outline-primary">Edit</a>
+                                        <form asp-action="ToggleDoctorActive" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@doc.DoctorId" />
+                                            @if (doc.IsActive)
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                        onclick="return confirm('Deactivate @doc.FullName? They will not be able to log in.');">
+                                                    Deactivate
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-outline-success">Activate</button>
+                                            }
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

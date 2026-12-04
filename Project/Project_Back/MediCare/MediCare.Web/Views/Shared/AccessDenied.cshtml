@@ -1,0 +1,24 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<section class="wrap" style="padding: 4rem 1rem; max-width: 680px; margin: 0 auto; text-align: center;">
+    <div style="background: #fff; border: 1px solid #dde4ea; border-radius: 16px; padding: 2.5rem 2rem; box-shadow: 0 8px 24px rgba(20, 40, 60, 0.06);">
+        <div style="font-size: 3rem; font-weight: 700; color: #d4603a; line-height: 1;">403</div>
+        <h1 style="margin: 0.75rem 0 0.5rem; font-size: 1.6rem; color: #14283c;">Access Denied</h1>
+        <p style="color: #5b6d7f; margin-bottom: 1.5rem;">
+            You do not have permission to view this page or perform this action.
+        </p>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <a asp-controller="Home" asp-action="Index"
+               style="display: inline-block; padding: 0.65rem 1.4rem; border-radius: 8px; background: #14283c; color: #fff; text-decoration: none; font-weight: 600;">
+                Back to Home
+            </a>
+            <a asp-controller="Account" asp-action="Login"
+               style="display: inline-block; padding: 0.65rem 1.4rem; border-radius: 8px; border: 1px solid #cbd5e1; color: #14283c; text-decoration: none; font-weight: 600;">
+                Sign In
+            </a>
+        </div>
+    </div>
+</section>

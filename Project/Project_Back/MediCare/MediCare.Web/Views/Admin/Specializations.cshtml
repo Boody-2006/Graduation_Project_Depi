@@ -1,0 +1,139 @@
+@model MediCare.Services.ViewModels.AdminSpecializationsViewModel
+@{
+    ViewData["Title"] = "Manage Specializations";
+    var isEditing = Model.Form.Id > 0;
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: #14283c;">Manage Specializations</h1>
+        <p class="text-muted mb-0">Add, edit, or remove medical specializations. Specializations with assigned doctors cannot be deleted.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Add / Edit Form -->
+    <div class="col-12 col-lg-4">
+        <div class="card border shadow-sm" style="border-color: #dde4ea !important;">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">@(isEditing ? "Edit Specialization" : "Add New Specialization")</h2>
+                @if (isEditing)
+                {
+                    <a asp-action="Specializations" class="btn btn-sm btn-outline-secondary">Cancel Edit</a>
+                }
+            </div>
+            <div class="card-body">
+                <form asp-action="SaveSpecialization" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Form.Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Form.Name" class="form-control" placeholder="e.g., Cardiology" />
+                        <span asp-validation-for="Form.Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.NameAr" class="form-label fw-semibold"></label>
+                        <input asp-for="Form.NameAr" class="form-control" dir="rtl" placeholder="مثال: أمراض القلب" />
+                        <span asp-validation-for="Form.NameAr" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.Description" class="form-label fw-semibold"></label>
+                        <textarea asp-for="Form.Description" class="form-control" rows="3" placeholder="Brief description of this specialty..."></textarea>
+                        <span asp-validation-for="Form.Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Form.ImageUrl" class="form-label fw-semibold"></label>
+                        <input asp-for="Form.ImageUrl" class="form-control" placeholder="/img/spec-0.jpg" />
+                        <span asp-validation-for="Form.ImageUrl" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        @(isEditing ? "Update Specialization" : "Add Specialization")
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Specializations List -->
+    <div class="col-12 col-lg-8">
+        <div class="card border shadow-sm" style="border-color: #dde4ea !important;">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">All Specializations</h2>
+                <span class="text-muted small">@Model.Specializations.Count total</span>
+            </div>
+            <div class="card-body p-0">
+                @if (!Model.Specializations.Any())
+                {
+                    <p class="text-muted p-4 mb-0">No specializations found.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Specialization</th>
+                                    <th>Description</th>
+                                    <th>Doctors</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var spec in Model.Specializations)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@spec.Name</div>
+                                            <div class="small text-muted" dir="rtl">@spec.NameAr</div>
+                                        </td>
+                                        <td class="small text-muted" style="max-width: 260px;">@spec.Description</td>
+                                        <td>
+                                            <span class="badge rounded-pill @(spec.DoctorCount > 0 ? "bg-primary-subtle text-primary" : "bg-light text-muted border")">
+                                                @spec.DoctorCount doctor(s)
+                                            </span>
+                                        </td>
+                                        <td class="text-end">
+                                            <div class="d-inline-flex gap-2">
+                                                <a asp-action="Specializations" asp-route-editId="@spec.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                                @if (spec.DoctorCount == 0)
+                                                {
+                                                    <form asp-action="DeleteSpecialization" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@spec.Id" />
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                                onclick="return confirm('Delete specialization @spec.Name?');">
+                                                            Delete
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-outline-secondary" disabled
+                                                            title="Cannot delete while doctors are assigned to this specialization">
+                                                        In Use
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

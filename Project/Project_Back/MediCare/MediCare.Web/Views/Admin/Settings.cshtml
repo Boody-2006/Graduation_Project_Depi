@@ -1,0 +1,64 @@
+@model MediCare.Services.ViewModels.ClinicSettingsViewModel
+@{
+    ViewData["Title"] = "Clinic Settings";
+}
+
+<partial name="_AdminNav" />
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1" style="color: #14283c;">Clinic Settings</h1>
+        <p class="text-muted mb-0">Configure clinic contact details, default appointment slot length, and cancellation policy.</p>
+    </div>
+</div>
+
+<div class="card border shadow-sm" style="border-color: #dde4ea !important; max-width: 720px;">
+    <div class="card-body p-4">
+        <form asp-action="Settings" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="ClinicName" class="form-label fw-semibold"></label>
+                    <input asp-for="ClinicName" class="form-control" />
+                    <span asp-validation-for="ClinicName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label fw-semibold"></label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="Address" class="form-label fw-semibold"></label>
+                    <input asp-for="Address" class="form-control" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="DefaultSlotMinutes" class="form-label fw-semibold"></label>
+                    <input asp-for="DefaultSlotMinutes" class="form-control" type="number" min="10" max="120" />
+                    <div class="form-text">Recommended: 15, 20, 30, or 45 minutes.</div>
+                    <span asp-validation-for="DefaultSlotMinutes" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label asp-for="CancellationWindowHours" class="form-label fw-semibold"></label>
+                    <input asp-for="CancellationWindowHours" class="form-control" type="number" min="1" max="168" />
+                    <div class="form-text">Minimum hours before appointment when cancellation is allowed.</div>
+                    <span asp-validation-for="CancellationWindowHours" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary px-4">Save Settings</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

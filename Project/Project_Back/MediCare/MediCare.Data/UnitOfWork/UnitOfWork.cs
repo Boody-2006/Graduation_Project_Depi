@@ -17,6 +17,7 @@ namespace MediCare.Data.UnitOfWork
             IGenericRepository<DoctorSchedule> doctorSchedules,
             IGenericRepository<DoctorVacation> doctorVacations,
             IMedicalRecordRepository medicalRecords,
+            IGenericRepository<MedicalDocument> medicalDocuments,
             IPrescriptionRepository prescriptions,
             INotificationRepository notifications,
             IMriScanRepository mriScans)
@@ -29,6 +30,7 @@ namespace MediCare.Data.UnitOfWork
             DoctorSchedules = doctorSchedules;
             DoctorVacations = doctorVacations;
             MedicalRecords = medicalRecords;
+            MedicalDocuments = medicalDocuments;
             Prescriptions = prescriptions;
             Notifications = notifications;
             MriScans = mriScans;
@@ -47,6 +49,8 @@ namespace MediCare.Data.UnitOfWork
         public IGenericRepository<DoctorVacation> DoctorVacations { get; }
 
         public IMedicalRecordRepository MedicalRecords { get; }
+
+        public IGenericRepository<MedicalDocument> MedicalDocuments { get; }
 
         public IPrescriptionRepository Prescriptions { get; }
 

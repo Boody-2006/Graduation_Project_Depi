@@ -10,7 +10,9 @@ using MediCare.Web.Hubs;
 using MediCare.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using QuestPDF.Infrastructure;
 
+QuestPDF.Settings.License = LicenseType.Community;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -85,6 +87,8 @@ builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
 builder.Services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
 builder.Services.AddScoped<IMedicalRecordService, MedicalRecordService>();
 builder.Services.AddScoped<IPrescriptionService, PrescriptionService>();
+builder.Services.AddScoped<IMedicalDocumentService, MedicalDocumentService>();
+builder.Services.AddScoped<IReportExportService, ReportExportService>();
 builder.Services.AddScoped<IMriScanRepository, MriScanRepository>();
 
 // Appointment Engine (Person 4).
@@ -100,6 +104,7 @@ builder.Services.AddScoped<IEmailNotificationSender, FakeEmailNotificationSender
 builder.Services.AddScoped<ISmsNotificationSender, FakeSmsNotificationSender>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<INotificationRealtimeSender, SignalRNotificationSender>();
+builder.Services.AddScoped<IPrescriptionPdfService,PrescriptionPdfService>();
 builder.Services.AddSignalR();
 
 builder.Services.AddControllersWithViews();
@@ -114,6 +119,10 @@ using (var scope = app.Services.CreateScope())
     try
     {
         await DbInitializer.SeedRolesAndAdminAsync(services);
+        if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Seed:DemoData"))
+        {
+            await SeedData.SeedAsync(services);
+        }
     }
     catch (Exception ex)
     {

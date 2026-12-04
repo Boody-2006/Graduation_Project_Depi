@@ -21,6 +21,8 @@ namespace MediCare.Data.UnitOfWork
 
         IMedicalRecordRepository MedicalRecords { get; }
 
+        IGenericRepository<MedicalDocument> MedicalDocuments { get; }
+
         IPrescriptionRepository Prescriptions { get; }
 
         INotificationRepository Notifications { get; }

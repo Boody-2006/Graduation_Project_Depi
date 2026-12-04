@@ -1,0 +1,111 @@
+﻿
+@model List<MediCare.Services.ViewModels.NotificationPreferenceVM>
+
+@{
+    ViewData["Title"] = "Notification Preferences";
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Notification Preferences</h2>
+        <p class="text-muted">
+            Choose how you want to receive appointment notifications.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            @if (Model == null || Model.Count == 0)
+            {
+                <div class="alert alert-info mb-0">
+                    No notification preferences are available.
+                </div>
+            }
+            else
+            {
+                <form asp-controller="NotificationPreferences"
+                      asp-action="Index"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th scope="col">Notification Event</th>
+                                    <th scope="col" class="text-center">Email</th>
+                                    <th scope="col" class="text-center">SMS</th>
+                                    <th scope="col" class="text-center">In-App</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @for (var i = 0; i < Model.Count; i++)
+                                {
+                                    var eventName = Model[i].EventType.ToString();
+
+                                    <tr>
+                                        <td>
+                                            <input asp-for="@Model[i].EventType"
+                                                   type="hidden" />
+
+                                            <span class="fw-semibold">
+                                                @eventName
+                                            </span>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div class="form-check d-flex justify-content-center">
+                                                <input asp-for="@Model[i].EmailEnabled"
+                                                       class="form-check-input"
+                                                       aria-label="Email for @eventName" />
+                                            </div>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div class="form-check d-flex justify-content-center">
+                                                <input asp-for="@Model[i].SmsEnabled"
+                                                       class="form-check-input"
+                                                       aria-label="SMS for @eventName" />
+                                            </div>
+                                        </td>
+
+                                        <td class="text-center">
+                                            <div class="form-check d-flex justify-content-center">
+                                                <input asp-for="@Model[i].InAppEnabled"
+                                                       class="form-check-input"
+                                                       aria-label="In-app for @eventName" />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="alert alert-light border mt-3">
+                        <strong>Note:</strong>
+                        Changes to these settings will affect how you
+                        receive future appointment notifications.
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <button type="submit"
+                                class="btn btn-primary px-4">
+                            Save Preferences
+                        </button>
+                    </div>
+
+                </form>
+            }
+
+        </div>
+    </div>
+
+</div>

@@ -28,5 +28,11 @@ namespace MediCare.Services.Interfaces
 
         // Upcoming Confirmed Appointments
         Task<List<AppointmentVM>> GetUpcomingAppointmentsAsync(string doctorId);
+
+        Task<List<DoctorCalendarAppointmentVM>> GetCalendarAppointmentsAsync(
+            string doctorId,
+            DateTime startDate,
+            DateTime endDate);
+
     }
 }

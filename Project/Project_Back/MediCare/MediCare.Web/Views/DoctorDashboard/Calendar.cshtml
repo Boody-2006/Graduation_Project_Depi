@@ -1,0 +1,170 @@
+﻿
+@model MediCare.Services.ViewModels.DoctorCalendarVM
+
+@{
+    ViewData["Title"] = "Doctor Calendar";
+}
+
+<div class="container py-5">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-2">Doctor Calendar</h2>
+            <p class="text-muted mb-0">
+                View your appointments by day or week.
+            </p>
+        </div>
+
+        <a asp-controller="DoctorDashboard"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+                <div class="btn-group" role="group" aria-label="Calendar view">
+                    <a asp-action="Calendar"
+                       asp-route-mode="day"
+                       asp-route-date="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                       class="btn @(Model.ViewMode == "day" ? "btn-primary" : "btn-outline-primary")">
+                        Daily
+                    </a>
+
+                    <a asp-action="Calendar"
+                       asp-route-mode="week"
+                       asp-route-date="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                       class="btn @(Model.ViewMode == "week" ? "btn-primary" : "btn-outline-primary")">
+                        Weekly
+                    </a>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a asp-action="Calendar"
+                       asp-route-mode="@Model.ViewMode"
+                       asp-route-date="@Model.PreviousDate.ToString("yyyy-MM-dd")"
+                       class="btn btn-outline-secondary">
+                        Previous
+                    </a>
+
+                    <a asp-action="Calendar"
+                       asp-route-mode="@Model.ViewMode"
+                       class="btn btn-outline-primary">
+                        Today
+                    </a>
+
+                    <a asp-action="Calendar"
+                       asp-route-mode="@Model.ViewMode"
+                       asp-route-date="@Model.NextDate.ToString("yyyy-MM-dd")"
+                       class="btn btn-outline-secondary">
+                        Next
+                    </a>
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="fw-bold mb-0">
+                    @Model.StartDate.ToString("dd MMM yyyy")
+                    @if (Model.ViewMode == "week")
+                    {
+                        <span>
+                            - @Model.EndDate.ToString("dd MMM yyyy")
+                        </span>
+                    }
+                </h5>
+
+                <span class="badge bg-primary fs-6">
+                    @Model.TotalAppointments Appointments
+                </span>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        @foreach (var day in Enumerable.Range(
+            0,
+            Model.ViewMode == "day" ? 1 : 7)
+            .Select(offset => Model.StartDate.AddDays(offset)))
+        {
+            var dayAppointments = Model.Appointments
+                .Where(a => a.AppointmentDate.Date == day.Date)
+                .OrderBy(a => a.StartTime)
+                .ToList();
+
+            <div class="@(Model.ViewMode == "day" ? "col-12" : "col-12 col-md-6 col-xl-4")">
+
+                <div class="card shadow-sm h-100 border-0">
+
+                    <div class="card-header bg-light py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>@day.ToString("dddd, dd MMM")</strong>
+                            <span class="badge bg-secondary">
+                                @dayAppointments.Count
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+
+                        @if (dayAppointments.Count == 0)
+                        {
+                            <div class="text-center text-muted py-4">
+                                No appointments
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var appointment in dayAppointments)
+                            {
+                                var status = appointment.Status ?? "";
+
+                                var statusClass =
+                                    status.Equals("Confirmed", StringComparison.OrdinalIgnoreCase)
+                                        ? "bg-success"
+                                        : status.Equals("Pending", StringComparison.OrdinalIgnoreCase)
+                                            ? "bg-warning text-dark"
+                                            : status.Equals("Done", StringComparison.OrdinalIgnoreCase)
+                                                ? "bg-info text-dark"
+                                                : "bg-secondary";
+
+                                <div class="border rounded p-3 mb-3">
+
+                                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                        <strong>
+                                            @appointment.StartTime.ToString("HH:mm")
+                                        </strong>
+
+                                        <span class="badge @statusClass">
+                                            @appointment.Status
+                                        </span>
+                                    </div>
+
+                                    <div class="fw-semibold">
+                                        @appointment.PatientName
+                                    </div>
+
+                                    <div class="text-muted small mt-1">
+                                        @appointment.Type
+                                    </div>
+
+                                </div>
+                            }
+                        }
+
+                    </div>
+                </div>
+
+            </div>
+        }
+
+    </div>
+</div>
+

@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MediCare.Services.ViewModels
+﻿namespace MediCare.Services.ViewModels
 {
-    internal class NotificationChannel
+    public enum NotificationChannel
     {
+        InApp,
+        Email,
+        Sms
     }
 }

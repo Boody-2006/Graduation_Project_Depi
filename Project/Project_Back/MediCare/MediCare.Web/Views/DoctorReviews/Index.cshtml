@@ -1,0 +1,129 @@
+﻿
+@model List<MediCare.Services.ViewModels.DoctorReviewVM>
+
+@{
+    ViewData["Title"] = "Doctor Reviews";
+
+    var reviewCount = Model?.Count ?? 0;
+
+    var averageRating = reviewCount > 0
+        ? Model!.Average(r => r.Rating)
+        : 0;
+}
+
+<div class="container py-5">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Doctor Reviews</h2>
+        <p class="text-muted">
+            See what patients say about their experience.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex flex-wrap align-items-center gap-4">
+
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        @averageRating.ToString("0.0") / 5
+                    </h2>
+
+                    <div class="text-warning fs-5"
+                         aria-label="Average rating">
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            if (i <= Math.Round(averageRating))
+                            {
+                                <span>&#9733;</span>
+                            }
+                            else
+                            {
+                                <span>&#9734;</span>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div>
+                    <h5 class="fw-semibold mb-1">
+                        @reviewCount Reviews
+                    </h5>
+                    <p class="text-muted mb-0">
+                        Based on patient feedback.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    @if (reviewCount == 0)
+    {
+        <div class="alert alert-info">
+            This doctor has no reviews yet.
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+
+            @foreach (var review in Model!)
+            {
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+
+                            <div class="d-flex flex-wrap justify-content-between gap-3 mb-3">
+
+                                <div>
+                                    <h5 class="fw-semibold mb-1">
+                                        @review.PatientName
+                                    </h5>
+
+                                    <div class="text-warning"
+                                         aria-label="Rating: @review.Rating out of 5">
+                                        @for (var i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= review.Rating)
+                                            {
+                                                <span>&#9733;</span>
+                                            }
+                                            else
+                                            {
+                                                <span>&#9734;</span>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+
+                                <small class="text-muted">
+                                    @review.CreatedAt.ToString("dd MMM yyyy")
+                                </small>
+
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(review.Comment))
+                            {
+                                <p class="mb-0"
+                                   style="white-space: pre-wrap;">@review.Comment</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted mb-0">
+                                    No written comment.
+                                </p>
+                            }
+
+                        </div>
+                    </div>
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
+

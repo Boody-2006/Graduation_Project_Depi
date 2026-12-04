@@ -1,10 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace MediCare.Services.ViewModels
+﻿namespace MediCare.Services.ViewModels
 {
-    internal class NotificationPreferenceVM
+    public class NotificationPreferenceVM
     {
+        public AppointmentNotificationEventType EventType { get; set; }
+
+        public bool SmsEnabled { get; set; } = true;
+
+        public bool EmailEnabled { get; set; } = true;
+
+        public bool InAppEnabled { get; set; } = true;
     }
 }

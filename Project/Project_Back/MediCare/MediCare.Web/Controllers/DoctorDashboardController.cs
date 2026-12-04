@@ -48,6 +48,51 @@ namespace MediCare.Web.Controllers
 
             return View(model);
         }
+        [HttpGet]
+        public async Task<IActionResult> Calendar(
+    DateTime? date,
+    string mode = "week")
+        {
+            var doctorId = _currentUserService.UserId;
+
+            if (string.IsNullOrWhiteSpace(doctorId))
+                return Challenge();
+
+            var selectedDate = date?.Date ?? DateTime.Today;
+
+            mode = string.Equals(
+                mode,
+                "day",
+                StringComparison.OrdinalIgnoreCase)
+                    ? "day"
+                    : "week";
+
+            var startDate = mode == "day"
+                ? selectedDate
+                : selectedDate.AddDays(
+                    -(((int)selectedDate.DayOfWeek + 6) % 7));
+
+            var endDate = mode == "day"
+                ? startDate
+                : startDate.AddDays(6);
+
+            var appointments = await _dashboardService
+                .GetCalendarAppointmentsAsync(
+                    doctorId,
+                    startDate,
+                    endDate);
+
+            var model = new DoctorCalendarVM
+            {
+                SelectedDate = selectedDate,
+                StartDate = startDate,
+                EndDate = endDate,
+                ViewMode = mode,
+                Appointments = appointments
+            };
+
+            return View(model);
+        }
 
         // ==========================================
         // Doctor Schedules

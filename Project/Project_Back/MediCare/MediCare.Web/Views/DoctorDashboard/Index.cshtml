@@ -1,4 +1,5 @@
-﻿@model MediCare.Services.ViewModels.DoctorDashboardVM
+﻿
+@model MediCare.Services.ViewModels.DoctorDashboardVM
 
 @{
     ViewData["Title"] = "Doctor Dashboard";
@@ -32,6 +33,12 @@
                asp-action="Vacations"
                class="btn btn-outline-primary">
                 Manage Vacations
+            </a>
+
+            <a asp-controller="DoctorDashboard"
+               asp-action="Calendar"
+               class="btn btn-outline-primary">
+                View Calendar
             </a>
 
         </div>

@@ -1,3 +1,4 @@
+
 @*
     _Layout.cshtml
     The shared frame (master page) of every page: header, footer and the CSS/fonts.
@@ -10,11 +11,15 @@
 
     // Pages that require Bootstrap components.
     var useBootstrap = current == "Account" ||
-                       current == "Admin" ||
-                       current == "Booking" ||
-                       current == "DoctorDashboard" ||
-                       current == "Notifications" ||
-                       current == "Mri";
+                   current == "Admin" ||
+                   current == "Booking" ||
+                   current == "DoctorDashboard" ||
+                   current == "DoctorReviews" ||
+                   current == "PatientProfile" ||
+                   current == "PatientDocuments" ||
+                   current == "NotificationPreferences" ||
+                   current == "Notifications" ||
+                   current == "Mri";
 }
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
@@ -26,8 +31,6 @@
     @* Fonts: Fraunces for headings, IBM Plex Sans for body text *@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <link href="https://fonts.googleapis.com" rel="preconnect" />
-    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
     @* Bootstrap CSS for pages that require Bootstrap components *@
@@ -45,6 +48,7 @@
         // Hide broken images so their fallback is displayed.
         document.addEventListener("error", function (e) {
             var el = Object(e.target);
+
             if (el.tagName === "IMG") {
                 el.style.display = "none";
             }
@@ -66,6 +70,7 @@
     @* ===== Header ===== *@
     <header class="hd">
         <div class="wrap hd-in">
+
             <a class="lg" asp-controller="Home" asp-action="Index">
                 <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true">
                     <circle cx="11" cy="14" r="9" fill="currentColor" opacity=".35" />
@@ -75,6 +80,7 @@
             </a>
 
             <nav class="nv">
+
                 <a class="@(current == "Home" ? "on" : "")"
                    asp-controller="Home"
                    asp-action="Index">
@@ -99,6 +105,12 @@
                        asp-controller="Booking"
                        asp-action="MyAppointments">
                         My Appointments
+                    </a>
+
+                    <a class="@(current == "PatientProfile" ? "on" : "")"
+                       asp-controller="PatientProfile"
+                       asp-action="Index">
+                        My Profile
                     </a>
                 }
 
@@ -127,21 +139,36 @@
                         MRI Scans
                     </a>
                 }
+
+                @* Notification settings - visible to authenticated users *@
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="@(current == "NotificationPreferences" ? "on" : "")"
+                       asp-controller="NotificationPreferences"
+                       asp-action="Index">
+                        Notification Settings
+                    </a>
+                }
+
             </nav>
 
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <div class="notification-area" id="notificationArea">
+
                     <button type="button"
                             id="notificationBell"
                             aria-label="Notifications"
                             aria-expanded="false">
-                        <span aria-hidden="true">🔔</span>
+
+                        <span aria-hidden="true">&#128276;</span>
                         <span id="notificationUnreadCount" hidden>0</span>
                     </button>
 
                     <div id="notificationPanel" hidden>
+
                         <strong>Notifications</strong>
+
                         <div id="notificationList">
                             <p>Loading notifications...</p>
                         </div>
@@ -149,14 +176,17 @@
                         <a href="/notifications" class="notification-view-all">
                             View all notifications
                         </a>
+
                     </div>
 
                     @Html.AntiForgeryToken()
+
                 </div>
             }
 
             @* Authentication links *@
             <partial name="_LoginPartial" />
+
         </div>
     </header>
 
@@ -263,7 +293,6 @@
         <script src="~/js/notifications.js" asp-append-version="true"></script>
     }
 
-    @* Optional page-specific scripts *@
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>

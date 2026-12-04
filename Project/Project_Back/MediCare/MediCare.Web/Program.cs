@@ -1,3 +1,4 @@
+
 using MediCare.Data;
 using MediCare.Data.Data;
 using MediCare.Data.Entities;
@@ -81,6 +82,12 @@ builder.Services.AddScoped<IAdminPatientService, AdminPatientService>();
 builder.Services.AddScoped<IAdminSpecializationService, AdminSpecializationService>();
 builder.Services.AddScoped<IClinicSettingsService, ClinicSettingsService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
+
+// Patient Profile (Week 4 - Person 2).
+builder.Services.AddScoped<IPatientProfileService, PatientProfileService>();
+builder.Services.AddScoped<IDoctorReviewService, DoctorReviewService>();
+builder.Services.AddScoped<INotificationPreferenceService, NotificationPreferenceService>();
+builder.Services.AddScoped<IPatientMedicalDocumentsService, PatientMedicalDocumentsService>();
 
 // Medical records, prescriptions, and MRI repositories/services.
 builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();

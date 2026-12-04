@@ -4,7 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace MediCare.Data.Repositories
 {
-    public class AppointmentRepository : GenericRepository<Appointment>, IAppointmentRepository
+    public class AppointmentRepository
+        : GenericRepository<Appointment>, IAppointmentRepository
     {
         public AppointmentRepository(ApplicationDbContext context)
             : base(context)
@@ -30,10 +31,14 @@ namespace MediCare.Data.Repositories
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<Appointment?> GetByIdWithDetailsAsync(int id, CancellationToken cancellationToken = default)
+        public async Task<Appointment?> GetByIdWithDetailsAsync(
+            int id,
+            CancellationToken cancellationToken = default)
         {
             return await GetWithDetailsQuery()
-                .FirstOrDefaultAsync(appointment => appointment.Id == id, cancellationToken);
+                .FirstOrDefaultAsync(
+                    appointment => appointment.Id == id,
+                    cancellationToken);
         }
 
         public async Task<IReadOnlyList<Appointment>> GetByPatientAsync(
@@ -58,13 +63,15 @@ namespace MediCare.Data.Repositories
 
             if (statuses != null && statuses.Count > 0)
             {
-                query = query.Where(appointment => statuses.Contains(appointment.Status));
+                query = query.Where(
+                    appointment => statuses.Contains(appointment.Status));
             }
 
             if (date.HasValue)
             {
                 var dayStart = date.Value.Date;
                 var dayEnd = dayStart.AddDays(1);
+
                 query = query.Where(appointment =>
                     appointment.AppointmentDate >= dayStart &&
                     appointment.AppointmentDate < dayEnd);
@@ -76,13 +83,45 @@ namespace MediCare.Data.Repositories
                 .ToListAsync(cancellationToken);
         }
 
+        public async Task<IReadOnlyList<Appointment>>
+            GetConfirmedWithoutReminderAsync(
+                DateTime fromDate,
+                DateTime toDate,
+                CancellationToken cancellationToken = default)
+        {
+            if (fromDate.Date > toDate.Date)
+            {
+                return Array.Empty<Appointment>();
+            }
+
+            var startDate = fromDate.Date;
+            var endDateExclusive = toDate.Date.AddDays(1);
+
+            return await _context.Set<Appointment>()
+                .Include(appointment => appointment.Doctor)
+                    .ThenInclude(doctor => doctor.User)
+                .Include(appointment => appointment.Patient)
+                    .ThenInclude(patient => patient.User)
+                .Where(appointment =>
+                    appointment.Status == AppointmentStatus.Confirmed &&
+                    appointment.ReminderSentAt == null &&
+                    appointment.AppointmentDate >= startDate &&
+                    appointment.AppointmentDate < endDateExclusive)
+                .OrderBy(appointment => appointment.AppointmentDate)
+                .ThenBy(appointment => appointment.StartTime)
+                .ToListAsync(cancellationToken);
+        }
+
         private IQueryable<Appointment> GetWithDetailsQuery()
         {
             return _context.Set<Appointment>()
                 .AsNoTracking()
-                .Include(appointment => appointment.Doctor).ThenInclude(doctor => doctor.User)
-                .Include(appointment => appointment.Doctor).ThenInclude(doctor => doctor.Specialization)
-                .Include(appointment => appointment.Patient).ThenInclude(patient => patient.User);
+                .Include(appointment => appointment.Doctor)
+                    .ThenInclude(doctor => doctor.User)
+                .Include(appointment => appointment.Doctor)
+                    .ThenInclude(doctor => doctor.Specialization)
+                .Include(appointment => appointment.Patient)
+                    .ThenInclude(patient => patient.User);
         }
     }
 }

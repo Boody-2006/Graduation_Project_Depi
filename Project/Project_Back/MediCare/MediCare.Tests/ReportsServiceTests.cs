@@ -7,12 +7,15 @@ namespace MediCare.Tests;
 /// <summary>Verifies report aggregation against an isolated database.</summary>
 public sealed class ReportsServiceTests
 {
-    /// <summary>Includes only completed appointments in revenue totals while honoring the date range.</summary>
+    /// <summary>Uses the doctor's current consultation fee, not the appointment's stored fee snapshot, for Done revenue.</summary>
     [Fact]
-    public async Task GetReportsAsync_CountsOnlyDoneAppointmentsForRevenue()
+    public async Task GetReportsAsync_UsesDoctorConsultationFeeForDoneRevenue()
     {
         using var context = TestDbFactory.CreateContext();
         var visit = await TestDbFactory.AddVisitAsync(context);
+        var doctor = context.Doctors.Single(item => item.Id == visit.DoctorId);
+        doctor.ConsultationFee = 450m;
+        visit.Appointment.Fee = 175m;
         var pendingAppointment = new Appointment
         {
             DoctorId = visit.DoctorId,
@@ -30,10 +33,12 @@ public sealed class ReportsServiceTests
 
         var model = await service.GetReportsAsync(DateTime.Today.AddDays(-2), DateTime.Today);
 
+        Assert.Equal(450m, doctor.ConsultationFee);
+        Assert.Equal(175m, visit.Appointment.Fee);
         Assert.Equal(2, model.TotalAppointments);
-        Assert.Equal(300m, model.TotalRevenue);
+        Assert.Equal(450m, model.TotalRevenue);
         Assert.Single(model.RevenueByDoctor);
-        Assert.Equal(300m, model.RevenueByDoctor[0].Amount);
+        Assert.Equal(450m, model.RevenueByDoctor[0].Amount);
         Assert.Contains(model.MonthlyStatus, status =>
             status.Key.Equals("pending", StringComparison.OrdinalIgnoreCase) && status.Value.SequenceEqual(new[] { 1 }));
         Assert.Contains(model.MonthlyStatus, status =>

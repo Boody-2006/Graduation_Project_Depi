@@ -18,12 +18,12 @@ dotnet test MediCare.Tests/MediCare.Tests.csproj
 
 ## Execution result
 
-Verified on 2026-12-04 from `Project/Project_Back/MediCare` after updating Person 4's branch with the latest `main`:
+Verified on 2026-12-05 from `Project/Project_Back/MediCare` after updating Person 4's branch with the latest `main`:
 
-- `dotnet restore .\MediCare.slnx` succeeded; all projects were up to date. NuGet emitted `NU1900` because vulnerability metadata could not be fetched from `api.nuget.org`.
+- `dotnet restore .\MediCare.slnx` succeeded; all projects were up to date.
 - `dotnet test .\MediCare.Tests\MediCare.Tests.csproj --no-restore` succeeded: 21 passed, 0 failed, 0 skipped.
-- `dotnet build .\MediCare.slnx --no-restore` succeeded: 0 errors and 1 `NU1900` warning. Build outputs were redirected to a temporary directory because the locally running app locks the normal output files.
+- `dotnet build .\MediCare.slnx --no-restore` succeeded: 0 warnings and 0 errors.
 
-The test suite includes the PDF and Excel service checks and the reports aggregation tests. No database migration was run by Person 4. Person 3's Week 4 migration and demo seed data are present on `main`; the local database schema and historical seed records still need to be applied by the team before database-backed pages can show those records. Browser-level downloads and manual Admin page checks have not yet been run.
+The test suite includes PDF and Excel service checks and report aggregation tests. The Person 3 Week 4 migration is present on this branch and was not modified by Person 4. Applying it to the configured LocalDB failed because the LocalDB instance registry could not be accessed (`Cannot create an automatic instance`). The configured database is local; no migration was applied and no database data was changed by this attempt. Browser-level downloads and manual Admin page checks therefore remain unverified until the LocalDB instance is repaired and the migration and seed data are applied.
 
 PDF and Excel exports use Person 3's `IReportExportService` and `ReportExportService` from the merged team implementation; no competing export service was added. The Admin Reports page passes the selected date range to both export endpoints.

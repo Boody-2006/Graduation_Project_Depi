@@ -25,5 +25,6 @@ namespace MediCare.Data.Entities
         public Doctor? Doctor { get; set; }
         public Assistant? Assistant { get; set; }
         public List<Notification> Notifications { get; set; } = new List<Notification>();
+        public List<NotificationPreference> NotificationPreferences { get; set; } = new List<NotificationPreference>();
     }
 }

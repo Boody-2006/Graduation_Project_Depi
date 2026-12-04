@@ -15,17 +15,26 @@
             </p>
         </div>
 
-        <a asp-controller="Booking"
-           asp-action="MyAppointments"
-           class="btn btn-outline-primary">
-            My Appointments
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Booking"
+               asp-action="MyAppointments"
+               class="btn btn-outline-primary">
+                My Appointments
+            </a>
+
+            <a asp-controller="PatientDocuments"
+               asp-action="Index"
+               class="btn btn-outline-primary">
+                My Medical Documents
+            </a>
+        </div>
     </div>
 
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show"
              role="alert">
+
             @TempData["SuccessMessage"]
 
             <button type="button"
@@ -46,58 +55,82 @@
                 @Html.AntiForgeryToken()
 
                 <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
+                     class="text-danger mb-3">
+                </div>
 
-                <h5 class="fw-bold mb-3">Personal Information</h5>
+                <h5 class="fw-bold mb-3">
+                    Personal Information
+                </h5>
 
                 <div class="row g-3">
 
                     <div class="col-md-6">
-                        <label asp-for="FirstName" class="form-label"></label>
-                        <input asp-for="FirstName" class="form-control" />
+                        <label asp-for="FirstName"
+                               class="form-label"></label>
+
+                        <input asp-for="FirstName"
+                               class="form-control" />
+
                         <span asp-validation-for="FirstName"
                               class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="LastName" class="form-label"></label>
-                        <input asp-for="LastName" class="form-control" />
+                        <label asp-for="LastName"
+                               class="form-label"></label>
+
+                        <input asp-for="LastName"
+                               class="form-control" />
+
                         <span asp-validation-for="LastName"
                               class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="PhoneNumber" class="form-label"></label>
+                        <label asp-for="PhoneNumber"
+                               class="form-label"></label>
+
                         <input asp-for="PhoneNumber"
                                class="form-control"
                                type="tel" />
+
                         <span asp-validation-for="PhoneNumber"
                               class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="Gender" class="form-label"></label>
-                        <select asp-for="Gender" class="form-select">
+                        <label asp-for="Gender"
+                               class="form-label"></label>
+
+                        <select asp-for="Gender"
+                                class="form-select">
                             <option value="">Select Gender</option>
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
                         </select>
+
                         <span asp-validation-for="Gender"
                               class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="DateOfBirth" class="form-label"></label>
+                        <label asp-for="DateOfBirth"
+                               class="form-label"></label>
+
                         <input asp-for="DateOfBirth"
                                type="date"
                                class="form-control" />
+
                         <span asp-validation-for="DateOfBirth"
                               class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="BloodType" class="form-label"></label>
-                        <select asp-for="BloodType" class="form-select">
+                        <label asp-for="BloodType"
+                               class="form-label"></label>
+
+                        <select asp-for="BloodType"
+                                class="form-select">
                             <option value="">Select Blood Type</option>
                             <option value="A+">A+</option>
                             <option value="A-">A-</option>
@@ -108,6 +141,7 @@
                             <option value="O+">O+</option>
                             <option value="O-">O-</option>
                         </select>
+
                         <span asp-validation-for="BloodType"
                               class="text-danger small"></span>
                     </div>
@@ -116,15 +150,19 @@
 
                 <hr class="my-4" />
 
-                <h5 class="fw-bold mb-3">Medical Information</h5>
+                <h5 class="fw-bold mb-3">
+                    Medical Information
+                </h5>
 
                 <div class="mb-3">
                     <label asp-for="MedicalHistory"
                            class="form-label"></label>
+
                     <textarea asp-for="MedicalHistory"
                               class="form-control"
                               rows="5"
                               placeholder="Enter your medical history"></textarea>
+
                     <span asp-validation-for="MedicalHistory"
                           class="text-danger small"></span>
                 </div>
@@ -132,10 +170,12 @@
                 <div class="mb-3">
                     <label asp-for="Allergies"
                            class="form-label"></label>
+
                     <textarea asp-for="Allergies"
                               class="form-control"
                               rows="4"
                               placeholder="Enter known allergies"></textarea>
+
                     <span asp-validation-for="Allergies"
                           class="text-danger small"></span>
                 </div>

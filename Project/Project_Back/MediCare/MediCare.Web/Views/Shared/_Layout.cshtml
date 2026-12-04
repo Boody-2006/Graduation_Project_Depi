@@ -10,11 +10,13 @@
     var action = ViewContext.RouteData.Values["action"]?.ToString();
 
     // Pages that require Bootstrap components.
-   var useBootstrap = current == "Account" ||
+    var useBootstrap = current == "Account" ||
                    current == "Admin" ||
                    current == "Booking" ||
                    current == "DoctorDashboard" ||
+                   current == "DoctorReviews" ||
                    current == "PatientProfile" ||
+                   current == "PatientDocuments" ||
                    current == "NotificationPreferences" ||
                    current == "Notifications" ||
                    current == "Mri";
@@ -46,6 +48,7 @@
         // Hide broken images so their fallback is displayed.
         document.addEventListener("error", function (e) {
             var el = Object(e.target);
+
             if (el.tagName === "IMG") {
                 el.style.display = "none";
             }
@@ -67,6 +70,7 @@
     @* ===== Header ===== *@
     <header class="hd">
         <div class="wrap hd-in">
+
             <a class="lg" asp-controller="Home" asp-action="Index">
                 <svg width="30" height="30" viewBox="0 0 28 28" aria-hidden="true">
                     <circle cx="11" cy="14" r="9" fill="currentColor" opacity=".35" />
@@ -76,6 +80,7 @@
             </a>
 
             <nav class="nv">
+
                 <a class="@(current == "Home" ? "on" : "")"
                    asp-controller="Home"
                    asp-action="Index">
@@ -134,20 +139,34 @@
                         MRI Scans
                     </a>
                 }
+
+                @* Notification settings - visible to authenticated users *@
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="@(current == "NotificationPreferences" ? "on" : "")"
+                       asp-controller="NotificationPreferences"
+                       asp-action="Index">
+                        Notification Settings
+                    </a>
+                }
+
             </nav>
 
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <div class="notification-area" id="notificationArea">
+
                     <button type="button"
                             id="notificationBell"
                             aria-label="Notifications"
                             aria-expanded="false">
+
                         <span aria-hidden="true">&#128276;</span>
                         <span id="notificationUnreadCount" hidden>0</span>
                     </button>
 
                     <div id="notificationPanel" hidden>
+
                         <strong>Notifications</strong>
 
                         <div id="notificationList">
@@ -157,14 +176,17 @@
                         <a href="/notifications" class="notification-view-all">
                             View all notifications
                         </a>
+
                     </div>
 
                     @Html.AntiForgeryToken()
+
                 </div>
             }
 
             @* Authentication links *@
             <partial name="_LoginPartial" />
+
         </div>
     </header>
 
@@ -272,5 +294,6 @@
     }
 
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

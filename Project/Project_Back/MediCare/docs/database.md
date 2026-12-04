@@ -249,4 +249,4 @@ Unique index on (UserId, NotificationType). No row means everything is ON.
 1. `initCreate`
 2. `AddMedicalRecordsAndPrescriptions`
 3. `AddNotificationsAndMri`
-4. `Week4_AddMissingTables` - DoctorReviews, MedicalDocuments, NotificationPreferences, ClinicSettings, Appointment.ReminderSentAt
+4. `20261203112007_DoctorReview` - DoctorReviews, MedicalDocuments, NotificationPreferences, ClinicSettings, Appointment.ReminderSentAt

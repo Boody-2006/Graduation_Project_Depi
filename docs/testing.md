@@ -18,6 +18,12 @@ dotnet test MediCare.Tests/MediCare.Tests.csproj
 
 ## Execution result
 
-Attempted on 2026-12-04 with `dotnet test Project/Project_Back/MediCare/MediCare.Tests/MediCare.Tests.csproj`. Restore failed before compilation with `NU1301` because NuGet could not establish an authenticated TLS connection to `api.nuget.org` (`No credentials are available in the security package`). Therefore zero tests executed; no passing result is claimed. Re-run the command above after NuGet access is available.
+Verified on 2026-12-04 from `Project/Project_Back/MediCare`:
 
-PDF and Excel exports use Person 3's `IReportExportService`, `ReportExportService`, and `ReportTable` from `Week-4-Person-3` (head `93ce106`). Only those three export files, their package references, and the required DI registration were integrated; no Person 3 migration or unrelated feature files were brought over. The Admin Reports page links pass the selected date range to both export endpoints. Export generation could not be executed because package restore is blocked by the NuGet TLS/credential failure above, so both formats still need runtime verification after restoring packages.
+- `dotnet restore .\MediCare.slnx` succeeded. NuGet emitted `NU1900` because vulnerability metadata could not be fetched from `api.nuget.org`; package restore completed.
+- `dotnet test .\MediCare.Tests\MediCare.Tests.csproj --no-restore` succeeded: 6 passed, 0 failed, 0 skipped. The test build reported warnings, but no errors.
+- `dotnet build .\MediCare.slnx --no-restore` succeeded with 1 `NU1900` warning and 0 errors.
+
+The PDF and Excel service tests passed as part of the six tests. Browser-level downloads and manual checks of the Admin pages were not run. The Person 3 historical-data migration and seed data were not merged or modified, so meaningful historical chart data still depends on that team integration.
+
+PDF and Excel exports use Person 3's `IReportExportService`, `ReportExportService`, and `ReportTable` from `Week-4-Person-3` (head `93ce106`). Only those three export files, their package references, and the required DI registration were integrated; no Person 3 migration or unrelated feature files were brought over. The Admin Reports page links pass the selected date range to both export endpoints.

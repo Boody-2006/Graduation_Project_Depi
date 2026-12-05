@@ -20,17 +20,17 @@ The `MediCare.Web` project is configured with a `UserSecretsId`. If initializing
 ```bash
 cd Project/Project_Back/MediCare/MediCare.Web
 dotnet user-secrets init
-dotnet user-secrets set "Seed:AdminPassword" "&lt;YourStrongPasswordHere&gt;"
+dotnet user-secrets set "Seed:AdminPassword" "<YourStrongPasswordHere>"
 ```
 
 #### Method B: Environment Variable
 You can set an environment variable before launching the application:
 ```bash
 # Windows PowerShell
-$env:Seed__AdminPassword = "&lt;YourStrongPasswordHere&gt;"
+$env:Seed__AdminPassword = "<YourStrongPasswordHere>"
 
 # Windows CMD
-set Seed__AdminPassword=&lt;YourStrongPasswordHere&gt;
+set Seed__AdminPassword=<YourStrongPasswordHere>
 ```
 
 > **Important Security Policy:**  

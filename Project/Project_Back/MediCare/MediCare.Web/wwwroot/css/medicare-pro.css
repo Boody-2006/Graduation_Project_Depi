@@ -1192,3 +1192,71 @@ a.pb.inv {
     background-color: #ffffff;
     color: #0b3f3d;
 }
+/* Improve contrast for section kickers */
+.sh2 .kicker {
+    color: #a94724;
+}
+
+[data-bs-theme="dark"] .sh2 .kicker {
+    color: var(--ac);
+}
+/* MRI table accessibility contrast fixes */
+.role-doctor {
+    color: #155c3d;
+}
+
+.table td {
+    color: #10252b;
+}
+
+.table .btn-outline-primary {
+    color: #0756a3;
+    border-color: #0756a3;
+}
+
+[data-bs-theme="dark"] .table td {
+    color: #e8f0ee;
+}
+
+[data-bs-theme="dark"] .table .btn-outline-primary {
+    color: #8fc5ff;
+    border-color: #8fc5ff;
+}
+.lg svg {
+    color: #155c55;
+    opacity: 1;
+}
+
+.ft .lg svg {
+    color: #ffffff;
+}
+.btn-link {
+    color: #0756a3;
+}
+
+[data-bs-theme="dark"] .btn-link {
+    color: #8fc5ff;
+}
+
+body {
+    color: #10252b;
+}
+
+[data-bs-theme="dark"] body {
+    color: #e8f0ee;
+}
+a.text-decoration-none {
+    color: #0756a3;
+}
+
+[data-bs-theme="dark"] a.text-decoration-none {
+    color: #8fc5ff;
+}
+
+body {
+    color: #10252b;
+}
+
+[data-bs-theme="dark"] body {
+    color: #e8f0ee;
+}

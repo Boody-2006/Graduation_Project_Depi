@@ -1,5 +1,4 @@
-﻿
-@*
+﻿@*
     Doctors/Index.cshtml (public doctor listing page)
     - Model: the list of doctor cards returned by DoctorService.SearchAsync.
     - ViewBag.Filter: the current search filters.
@@ -138,13 +137,29 @@
                             <span>
                                 @d.ConsultationFee.ToString("0.##") EGP
                             </span>
-
-                            <span>
-                                @(d.AverageRating.HasValue
-                                    ? d.AverageRating.Value.ToString("0.0") + " / 5"
-                                    : "No ratings yet")
-                            </span>
                         </p>
+
+                        @if (d.AverageRating.HasValue)
+                        {
+                            var rating = d.AverageRating.Value;
+                            var filledStars = (int)Math.Round(rating, MidpointRounding.AwayFromZero);
+
+                            <div class="doc-rating">
+                                <span class="doc-stars"
+                                      aria-label="@($"{rating:0.0} out of 5 stars")">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <span style="color: @(i <= filledStars ? "#f4b400" : "#c9c9c9");">★</span>
+                                    }
+                                </span>
+
+                                <span>@rating.ToString("0.0") / 5</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="doc-rating">No ratings yet</p>
+                        }
 
                         <span class="doc-badge @(d.IsAvailable ? "on" : "off")">
                             @(d.IsAvailable ? "Available" : "Not available")

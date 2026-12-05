@@ -104,7 +104,7 @@ builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
 // MRI feature (Person 6). Uses the trained ONNX model.
-builder.Services.AddScoped<IMriAnalysisService, OnnxMriAnalysisService>();
+builder.Services.AddSingleton<IMriAnalysisService, OnnxMriAnalysisService>();
 builder.Services.AddScoped<IMriScanService, MriScanService>();
 
 // Notifications.

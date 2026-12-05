@@ -10,7 +10,7 @@ using System.Text.Json;
 
 namespace MediCare.Services.Implementations
 {
-    public class OnnxMriAnalysisService : IMriAnalysisService
+    public class OnnxMriAnalysisService : IMriAnalysisService, IDisposable
     {
         private const int ImageSize = 224;
 
@@ -102,6 +102,11 @@ namespace MediCare.Services.Implementations
                 scores[predictedIndex],
                 JsonSerializer.Serialize(classScores),
                 "mobilenetv2-onnx-v1");
+        }
+
+        public void Dispose()
+        {
+            _session.Dispose();
         }
     }
 }

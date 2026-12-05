@@ -80,3 +80,17 @@
         color: #1769aa;
         cursor: pointer;
     }
+/* Responsive notification panel */
+@media (max-width: 576px) {
+    #notificationPanel {
+        position: fixed;
+        top: 4.5rem;
+        inset-inline-end: 0.5rem;
+        inset-inline-start: 0.5rem;
+        width: auto;
+        max-width: none;
+        max-height: calc(100dvh - 6rem);
+        overflow-y: auto;
+        box-sizing: border-box;
+    }
+}

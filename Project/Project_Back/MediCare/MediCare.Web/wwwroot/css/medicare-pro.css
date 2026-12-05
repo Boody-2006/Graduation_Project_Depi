@@ -1023,29 +1023,31 @@ a.pb.inv {
         display: none;
     }
 }
+
 .theme-toggle {
     width: 40px;
     height: 40px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--bs-border-color);
+    border: 1px solid var(--ln);
     border-radius: 50%;
-    background: var(--bs-tertiary-bg);
-    color: var(--bs-body-color);
+    background: var(--cd);
+    color: var(--ink);
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
     .theme-toggle:hover {
         transform: rotate(12deg);
-        color: var(--bs-primary);
+        color: var(--pr);
     }
 
     .theme-toggle i {
         font-size: 19px;
         line-height: 1;
     }
+
 /* Dark mode colors */
 [data-bs-theme="dark"] {
     --bg: #121a1c;

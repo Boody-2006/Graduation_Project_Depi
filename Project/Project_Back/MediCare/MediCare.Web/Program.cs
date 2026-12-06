@@ -103,8 +103,8 @@ builder.Services.AddScoped<IMriScanRepository, MriScanRepository>();
 builder.Services.AddScoped<IAppointmentFactory, AppointmentFactory>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
-// MRI feature (Person 6). The mock analysis service is for demonstration.
-builder.Services.AddScoped<IMriAnalysisService, MockMriAnalysisService>();
+// MRI feature (Person 6). Uses the trained ONNX model.
+builder.Services.AddSingleton<IMriAnalysisService, OnnxMriAnalysisService>();
 builder.Services.AddScoped<IMriScanService, MriScanService>();
 
 // Notifications.

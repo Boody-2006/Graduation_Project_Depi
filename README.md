@@ -62,7 +62,7 @@ Doctors can upload brain MRI images (JPG/PNG, maximum 5 MB) and attach them to t
 
 ### Features
 - Upload MRI images and view uploaded scans.
-- AI analysis using a temporary mock service.
+- AI-powered brain MRI analysis using a real ONNX model.
 - Display predicted tumor class and confidence scores.
 - Doctor verification or correction of AI predictions.
 - Review statuses: `Pending`, `Verified`, and `Corrected`.
@@ -81,9 +81,14 @@ Doctors can upload brain MRI images (JPG/PNG, maximum 5 MB) and attach them to t
 - Files are saved with random names, and the saved extension comes from the real file content, not from the uploaded file name.
 - Upload validation: JPG/PNG only, maximum 5 MB, and the file signature (first bytes) must be a real JPG or PNG that matches the extension.
 - `App_Data/` is excluded from Git, so patient images are never committed.
+
 ### AI Model
-The current `MockMriAnalysisService` returns a fixed demo result and does not actually analyze the uploaded image.
+The system uses a real ONNX model to analyze uploaded brain MRI images.
 
-The real AI model can be integrated later by implementing `IMriAnalysisService` and registering the new implementation in `Program.cs`.
+- **Model file:** `MediCare.Web/Models/mri_model.onnx`
+- **Implementation:** `OnnxMriAnalysisService`
+- **Integration:** Registered through Dependency Injection in `Program.cs`.
+- **Supported classes:** `glioma`, `meningioma`, `pituitary`, and `notumor`.
+- The model returns a predicted class and confidence scores.
 
-**Important:** Demo results are placeholders and must not be used for medical diagnosis.
+**Important:** This model is intended for educational and demonstration purposes only. Its predictions must not be used as a substitute for professional medical diagnosis. Doctors must review and verify the results.

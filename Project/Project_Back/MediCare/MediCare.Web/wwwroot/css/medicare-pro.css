@@ -72,7 +72,7 @@ a.pb.inv {
 .hd {
     display: block;
     padding: 0;
-    background: rgba(246,244,239,.85);
+    background: var(--bg);
     -webkit-backdrop-filter: saturate(1.4) blur(14px);
     backdrop-filter: saturate(1.4) blur(14px);
     border-bottom: 1px solid var(--ln);
@@ -1022,4 +1022,241 @@ a.pb.inv {
     .acc-hello {
         display: none;
     }
+}
+
+.theme-toggle {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ln);
+    border-radius: 50%;
+    background: var(--cd);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .theme-toggle:hover {
+        transform: rotate(12deg);
+        color: var(--pr);
+    }
+
+    .theme-toggle i {
+        font-size: 19px;
+        line-height: 1;
+    }
+
+/* Dark mode colors */
+[data-bs-theme="dark"] {
+    --bg: #121a1c;
+    --cd: #1c292b;
+    --ink: #e8f0ee;
+    --mu: #a8b8b5;
+    --ln: #344649;
+    --pr: #55b8a6;
+    --ps: #203a37;
+    --ac: #f08b62;
+    --ok: #45b982;
+    --on: #ffffff;
+}
+
+    [data-bs-theme="dark"] body {
+        background-color: var(--bg);
+        color: var(--ink);
+    }
+    /* Dark mode header */
+    [data-bs-theme="dark"] .hd {
+        background: rgba(18, 26, 28, .92);
+        border-bottom-color: var(--ln);
+    }
+
+    /* Dark mode: card headers and table headers */
+    [data-bs-theme="dark"] .card-header {
+        background-color: var(--bs-tertiary-bg) !important;
+        color: var(--bs-body-color) !important;
+        border-bottom-color: var(--bs-border-color) !important;
+    }
+
+    [data-bs-theme="dark"] .table-light,
+    [data-bs-theme="dark"] .table > thead {
+        --bs-table-bg: var(--bs-tertiary-bg);
+        --bs-table-color: var(--bs-body-color);
+        --bs-table-border-color: var(--bs-border-color);
+    }
+
+    [data-bs-theme="dark"] .table thead th {
+        background-color: var(--bs-tertiary-bg) !important;
+        color: var(--bs-body-color) !important;
+    }
+    /* FullCalendar in dark mode */
+    [data-bs-theme="dark"] .fc {
+        --fc-page-bg-color: var(--bs-body-bg);
+        --fc-neutral-bg-color: var(--bs-tertiary-bg);
+        --fc-neutral-text-color: var(--bs-secondary-color);
+        --fc-border-color: var(--bs-border-color);
+        --fc-list-event-hover-bg-color: var(--bs-secondary-bg);
+        --fc-today-bg-color: rgba(255, 193, 7, 0.12);
+    }
+
+        [data-bs-theme="dark"] .fc .fc-col-header-cell,
+        [data-bs-theme="dark"] .fc .fc-timegrid-axis,
+        [data-bs-theme="dark"] .fc .fc-scrollgrid-section-header > * {
+            background-color: var(--bs-tertiary-bg);
+        }
+
+        [data-bs-theme="dark"] .fc .fc-col-header-cell-cushion,
+        [data-bs-theme="dark"] .fc .fc-timegrid-slot-label-cushion {
+            color: var(--bs-body-color);
+            text-decoration: none;
+        }
+
+    /* Page headings */
+    [data-bs-theme="dark"] main :is(h1, h2, h3, h4) {
+        color: var(--bs-body-color);
+    }
+
+    /* Booking page title */
+    [data-bs-theme="dark"] main h1[style*="#14283c"] {
+        color: var(--bs-body-color) !important;
+    }
+    /* Dark mode: Book Appointment page */
+
+    /* Doctor details box */
+    [data-bs-theme="dark"] #doctorDetailsBox {
+        background-color: var(--bs-tertiary-bg) !important;
+        border-color: var(--bs-border-color) !important;
+        color: var(--bs-body-color);
+    }
+
+    /* Consultation fee */
+    [data-bs-theme="dark"] #docFee {
+        color: var(--bs-primary) !important;
+    }
+
+    /* Booking confirmation details */
+    [data-bs-theme="dark"] #bookSlotModal .modal-body > div:first-child {
+        background-color: var(--bs-tertiary-bg) !important;
+        color: var(--bs-body-color) !important;
+    }
+
+    /* FullCalendar links */
+    [data-bs-theme="dark"] .fc a {
+        color: var(--bs-body-color);
+    }
+
+    /* FullCalendar buttons */
+    [data-bs-theme="dark"] .fc .fc-button {
+        background-color: var(--bs-secondary-bg);
+        border-color: var(--bs-border-color);
+        color: var(--bs-body-color);
+    }
+
+        [data-bs-theme="dark"] .fc .fc-button:hover {
+            background-color: var(--bs-tertiary-bg);
+        }
+
+    [data-bs-theme="dark"] .fc .fc-button-primary:not(:disabled).fc-button-active {
+        background-color: var(--bs-primary);
+        border-color: var(--bs-primary);
+        color: #fff;
+    }
+/* Skip link for keyboard users */
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 10px;
+    z-index: 9999;
+    padding: 10px 16px;
+    background: #0d6efd;
+    color: #fff;
+    border-radius: 6px;
+}
+
+    .skip-link:focus {
+        top: 10px;
+    }
+
+/* Visible keyboard focus on every interactive element */
+:focus-visible {
+    outline: 3px solid #0d6efd;
+    outline-offset: 2px;
+}
+
+[data-bs-theme="dark"] :focus-visible {
+    outline-color: #6ea8fe;
+}
+/* Accessibility: high contrast for inverted hero buttons */
+a.pb.inv {
+    background-color: #ffffff;
+    color: #0b3f3d;
+}
+/* Improve contrast for section kickers */
+.sh2 .kicker {
+    color: #a94724;
+}
+
+[data-bs-theme="dark"] .sh2 .kicker {
+    color: var(--ac);
+}
+/* MRI table accessibility contrast fixes */
+.role-doctor {
+    color: #155c3d;
+}
+
+.table td {
+    color: #10252b;
+}
+
+.table .btn-outline-primary {
+    color: #0756a3;
+    border-color: #0756a3;
+}
+
+[data-bs-theme="dark"] .table td {
+    color: #e8f0ee;
+}
+
+[data-bs-theme="dark"] .table .btn-outline-primary {
+    color: #8fc5ff;
+    border-color: #8fc5ff;
+}
+.lg svg {
+    color: #155c55;
+    opacity: 1;
+}
+
+.ft .lg svg {
+    color: #ffffff;
+}
+.btn-link {
+    color: #0756a3;
+}
+
+[data-bs-theme="dark"] .btn-link {
+    color: #8fc5ff;
+}
+
+body {
+    color: #10252b;
+}
+
+[data-bs-theme="dark"] body {
+    color: #e8f0ee;
+}
+a.text-decoration-none {
+    color: #0756a3;
+}
+
+[data-bs-theme="dark"] a.text-decoration-none {
+    color: #8fc5ff;
+}
+
+body {
+    color: #10252b;
+}
+
+[data-bs-theme="dark"] body {
+    color: #e8f0ee;
 }

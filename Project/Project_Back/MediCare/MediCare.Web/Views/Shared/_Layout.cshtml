@@ -1,4 +1,3 @@
-
 @*
     _Layout.cshtml
     The shared frame (master page) of every page: header, footer and the CSS/fonts.
@@ -22,16 +21,34 @@
                    current == "Mri";
 }
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>@ViewData["Title"] - MediCare</title>
 
+    <script>
+        // Apply the saved theme before loading the page.
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+                document.documentElement.setAttribute(
+                    'data-bs-theme',
+                    saved || (prefersDark ? 'dark' : 'light')
+                );
+            } catch (e) { }
+        })();
+    </script>
+
     @* Fonts: Fraunces for headings, IBM Plex Sans for body text *@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    @* Theme icons *@
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
     @* Bootstrap CSS for pages that require Bootstrap components *@
     @if (useBootstrap)
@@ -66,7 +83,7 @@
 </head>
 
 <body class="@(current == "Account" || current == "Admin" || current == "Booking" ? "page-account" : "")">
-
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     @* ===== Header ===== *@
     <header class="hd">
         <div class="wrap hd-in">
@@ -79,8 +96,7 @@
                 MediCare
             </a>
 
-            <nav class="nv">
-
+            <nav class="nv" aria-label="Main navigation">
                 <a class="@(current == "Home" ? "on" : "")"
                    asp-controller="Home"
                    asp-action="Index">
@@ -185,6 +201,14 @@
 
                 </div>
             }
+            
+            <button id="themeToggle"
+                    type="button"
+                    class="theme-toggle"
+                    aria-label="Switch between dark and light mode"
+                    aria-pressed="false">
+                <i id="themeToggleIcon" class="bi bi-moon-stars" aria-hidden="true"></i>
+            </button>
 
             @* Authentication links *@
             <partial name="_LoginPartial" />
@@ -193,8 +217,7 @@
     </header>
 
     @* ===== Page content ===== *@
-    <main class="@(useBootstrap ? "container pb-3" : "")">
-
+    <main id="main-content" tabindex="-1" class="@(useBootstrap ? "container pb-3" : "")">
         @if (TempData["SuccessMessage"] != null)
         {
             <div class="alert alert-success alert-dismissible fade show my-3"
@@ -250,7 +273,7 @@
                 </div>
 
                 <div>
-                    <h4>Explore</h4>
+                    <h2>Explore</h2>
 
                     <a asp-controller="Home" asp-action="Index">
                         Home
@@ -262,7 +285,7 @@
                 </div>
 
                 <div>
-                    <h4>Account</h4>
+                    <h2>Account</h2>
 
                     <a asp-controller="Account" asp-action="Login">
                         Sign in
@@ -294,6 +317,8 @@
         <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
         <script src="~/js/notifications.js" asp-append-version="true"></script>
     }
+
+    <script src="~/js/theme.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 

@@ -3,9 +3,7 @@ using MediCare.Services.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
 using System.Text.Json;
 
 namespace MediCare.Services.Implementations
@@ -42,16 +40,27 @@ namespace MediCare.Services.Implementations
             _session = new InferenceSession(modelPath);
         }
 
-        public async Task<MriAnalysisOutput> AnalyzeAsync(
+        public Task<MriAnalysisOutput> AnalyzeAsync(
             string imagePath,
             CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            using var image = await Image.LoadAsync<Rgb24>(
-                imagePath, cancellationToken);
+            using var original = SKBitmap.Decode(imagePath)
+                ?? throw new InvalidOperationException(
+                    "The MRI image could not be decoded.");
 
-            image.Mutate(x => x.Resize(ImageSize, ImageSize));
+            using var image = original.Resize(
+                new SKImageInfo(
+                    ImageSize,
+                    ImageSize,
+                    SKColorType.Rgba8888,
+                    SKAlphaType.Opaque),
+                new SKSamplingOptions(
+                    SKFilterMode.Linear,
+                    SKMipmapMode.Linear))
+                ?? throw new InvalidOperationException(
+                    "The MRI image could not be resized.");
 
             var tensor = new DenseTensor<float>(
                 new[] { 1, ImageSize, ImageSize, 3 });
@@ -60,13 +69,13 @@ namespace MediCare.Services.Implementations
             {
                 for (int x = 0; x < ImageSize; x++)
                 {
-                    var pixel = image[x, y];
+                    var pixel = image.GetPixel(x, y);
 
                     // The model includes Rescaling(1/127.5, offset=-1).
                     // Send raw RGB pixel values from 0 to 255.
-                    tensor[0, y, x, 0] = pixel.R;
-                    tensor[0, y, x, 1] = pixel.G;
-                    tensor[0, y, x, 2] = pixel.B;
+                    tensor[0, y, x, 0] = pixel.Red;
+                    tensor[0, y, x, 1] = pixel.Green;
+                    tensor[0, y, x, 2] = pixel.Blue;
                 }
             }
 
@@ -97,11 +106,11 @@ namespace MediCare.Services.Implementations
                 })
                 .ToDictionary(x => x.Label, x => x.Score);
 
-            return new MriAnalysisOutput(
+            return Task.FromResult(new MriAnalysisOutput(
                 Labels[predictedIndex],
                 scores[predictedIndex],
                 JsonSerializer.Serialize(classScores),
-                "mobilenetv2-onnx-v1");
+                "mobilenetv2-onnx-v1"));
         }
 
         public void Dispose()

@@ -1,5 +1,5 @@
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Data.Repositories.Interfaces;
 using MediCare.Services.Interfaces;
 using MediCare.Services.ViewModels;
 

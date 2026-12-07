@@ -1,4 +1,4 @@
-namespace MediCare.Data.Repositories;
+namespace MediCare.Data.Repositories.Implementations;
 
 /// <summary>Minimal appointment projection used to build admin analytics without loading entity graphs.</summary>
 public sealed record AppointmentReportRow(

@@ -1,6 +1,7 @@
 using MediCare.Data.Entities;
+using MediCare.Data.Repositories.Implementations;
 
-namespace MediCare.Data.Repositories
+namespace MediCare.Data.Repositories.Interfaces
 {
     public interface IAppointmentRepository : IGenericRepository<Appointment>
     {

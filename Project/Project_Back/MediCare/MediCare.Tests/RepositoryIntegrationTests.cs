@@ -1,7 +1,6 @@
 ﻿using MediCare.Data.Data;
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
-using Xunit;
+using MediCare.Data.Repositories.Implementations;
 
 namespace MediCare.Tests
 {

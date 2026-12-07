@@ -1,8 +1,9 @@
 using System.Linq.Expressions;
 using MediCare.Data.Data;
+using MediCare.Data.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace MediCare.Data.Repositories
+namespace MediCare.Data.Repositories.Implementations
 {
     public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : class
     {

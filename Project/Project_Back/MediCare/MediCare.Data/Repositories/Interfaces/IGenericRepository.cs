@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace MediCare.Data.Repositories
+namespace MediCare.Data.Repositories.Interfaces
 {
     public interface IGenericRepository<TEntity> where TEntity : class
     {

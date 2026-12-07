@@ -1,6 +1,6 @@
 ﻿using MediCare.Data.Data;
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Data.Repositories.Implementations;
 using MediCare.Data.UnitOfWork;
 using Microsoft.EntityFrameworkCore;
 

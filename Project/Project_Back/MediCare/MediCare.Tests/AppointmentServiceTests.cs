@@ -1,6 +1,6 @@
 using MediCare.Data.Entities;
 using MediCare.Data.Data;
-using MediCare.Data.Repositories;
+using MediCare.Data.Repositories.Implementations;
 using MediCare.Data.UnitOfWork;
 using MediCare.Services.Factories;
 using MediCare.Services.Implementations;

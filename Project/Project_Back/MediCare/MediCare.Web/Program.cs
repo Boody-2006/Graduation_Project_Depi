@@ -1,7 +1,6 @@
-using MediCare.Data;
+using MediCare.Data.UnitOfWork;
 using MediCare.Data.Data;
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
 using MediCare.Services.Factories;
 using MediCare.Services.Implementations;
 using MediCare.Services.Interfaces;
@@ -11,6 +10,8 @@ using MediCare.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using QuestPDF.Infrastructure;
+using MediCare.Data.Repositories.Implementations;
+using MediCare.Data.Repositories.Interfaces;
 
 QuestPDF.Settings.License = LicenseType.Community;
 
@@ -28,8 +29,20 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
             maxRetryDelay: TimeSpan.FromSeconds(2),
             errorNumbersToAdd: new[] { -2 })));
 
-// Register repositories and Unit of Work from MediCare.Data.
-builder.Services.AddMediCareRepositories();
+// Generic Repository
+builder.Services.AddScoped(typeof(IGenericRepository<>),typeof(GenericRepository<>));
+
+// Specific Repositories
+builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+builder.Services.AddScoped<IPatientRepository, PatientRepository>();
+builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+builder.Services.AddScoped<ISpecializationRepository, SpecializationRepository>();
+builder.Services.AddScoped<IMedicalRecordRepository, MedicalRecordRepository>();
+builder.Services.AddScoped<IPrescriptionRepository, PrescriptionRepository>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+
+// Unit Of Work
+builder.Services.AddScoped<IUnitOfWork,UnitOfWork>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

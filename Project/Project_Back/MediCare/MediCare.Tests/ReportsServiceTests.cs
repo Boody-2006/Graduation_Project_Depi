@@ -1,5 +1,5 @@
 using MediCare.Data.Entities;
-using MediCare.Data.Repositories;
+using MediCare.Data.Repositories.Implementations;
 using MediCare.Services.Implementations;
 
 namespace MediCare.Tests;

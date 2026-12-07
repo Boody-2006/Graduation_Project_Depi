@@ -1,7 +1,6 @@
-﻿
-using MediCare.Data.Entities;
+﻿using MediCare.Data.Entities;
 
-namespace MediCare.Data.Repositories
+namespace MediCare.Data.Repositories.Interfaces
 {
     public interface IMriScanRepository : IGenericRepository<MriScan>
     {

@@ -1,5 +1,4 @@
-﻿
-@model MediCare.Services.ViewModels.DoctorDashboardVM
+﻿@model MediCare.Services.ViewModels.DoctorDashboardVM
 
 @{
     ViewData["Title"] = "Doctor Dashboard";
@@ -7,9 +6,7 @@
 
 <div class="container py-5">
 
-    @* ==========================================
-       Dashboard Header
-       ========================================== *@
+    <!-- Dashboard Header -->
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
 
@@ -45,47 +42,12 @@
 
     </div>
 
-    @* ==========================================
-       Success and Error Messages
-       ========================================== *@
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-
-            @TempData["SuccessMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="Close">
-            </button>
-
-        </div>
-    }
-
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger alert-dismissible fade show" role="alert">
-
-            @TempData["ErrorMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="Close">
-            </button>
-
-        </div>
-    }
-
-    @* ==========================================
-       Dashboard Statistics
-       ========================================== *@
+    <!-- Dashboard Statistics -->
 
     <div class="row g-4 mb-5">
 
-        @* Today's Appointments Count *@
+        <!-- Today's Appointments -->
 
         <div class="col-md-4">
 
@@ -121,7 +83,8 @@
 
         </div>
 
-        @* Upcoming Appointments Count *@
+
+        <!-- Upcoming Appointments -->
 
         <div class="col-md-4">
 
@@ -157,7 +120,8 @@
 
         </div>
 
-        @* Pending Requests Count *@
+
+        <!-- Pending Requests -->
 
         <div class="col-md-4">
 
@@ -195,9 +159,8 @@
 
     </div>
 
-    @* ==========================================
-       Today's Appointments
-       ========================================== *@
+
+    <!-- Today's Appointments -->
 
     <div class="card shadow-sm border-0 mb-5">
 
@@ -218,6 +181,7 @@
                     <table class="table table-hover align-middle">
 
                         <thead class="table-light">
+
                             <tr>
                                 <th>Patient</th>
                                 <th>Date</th>
@@ -225,6 +189,7 @@
                                 <th>Status</th>
                                 <th>Actions</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
@@ -246,10 +211,14 @@
                                     </td>
 
                                     <td>
-                                        <span class="badge bg-info text-dark">
+
+                                        <span class="badge @(string.Equals(appointment.Status, "Done", StringComparison.OrdinalIgnoreCase) || string.Equals(appointment.Status, "Completed", StringComparison.OrdinalIgnoreCase) ? "bg-success" : "bg-info text-dark")">
                                             @appointment.Status
                                         </span>
+
                                     </td>
+
+                                    <!-- Actions -->
 
                                     <td>
 
@@ -276,6 +245,27 @@
                                                 </button>
 
                                             </form>
+                                        }
+                                        else if (
+                                            string.Equals(
+                                                appointment.Status,
+                                                "Done",
+                                                StringComparison.OrdinalIgnoreCase)
+                                            ||
+                                            string.Equals(
+                                                appointment.Status,
+                                                "Completed",
+                                                StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <a asp-controller="MedicalRecord"
+                                               asp-action="Create"
+                                               asp-route-appointmentId="@appointment.Id"
+                                               class="btn btn-sm btn-primary">
+
+                                                <i class="bi bi-file-medical me-1"></i>
+                                                Add Medical Record
+
+                                            </a>
                                         }
                                         else
                                         {
@@ -312,9 +302,8 @@
 
     </div>
 
-    @* ==========================================
-       Upcoming Confirmed Appointments
-       ========================================== *@
+
+    <!-- Upcoming Confirmed Appointments -->
 
     <div class="card shadow-sm border-0 mb-5">
 
@@ -339,6 +328,7 @@
                     <table class="table table-hover align-middle">
 
                         <thead class="table-light">
+
                             <tr>
                                 <th>Patient</th>
                                 <th>Appointment Date</th>
@@ -346,6 +336,7 @@
                                 <th>Type</th>
                                 <th>Status</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
@@ -406,9 +397,8 @@
 
     </div>
 
-    @* ==========================================
-       Pending Appointment Requests
-       ========================================== *@
+
+    <!-- Pending Appointment Requests -->
 
     <div class="card shadow-sm border-0">
 
@@ -490,11 +480,14 @@
 
                                                 </form>
 
+
                                                 <button type="button"
                                                         class="btn btn-sm btn-outline-danger"
                                                         data-bs-toggle="modal"
                                                         data-bs-target="#rejectAppointment-@appointment.Id">
+
                                                     Reject
+
                                                 </button>
 
                                             </div>
@@ -534,10 +527,8 @@
 
     </div>
 
-    @* ==========================================
-       Reject Appointment Modals
-       ========================================== *@
 
+    <!-- Reject Appointment Modals -->
     @if (Model.PendingRequests != null)
     {
         @foreach (var appointment in Model.PendingRequests)

@@ -24,11 +24,17 @@ namespace MediCare.Services.ViewModels
 
         [Required(ErrorMessage = "Specialization name (English) is required.")]
         [StringLength(100, ErrorMessage = "Name cannot exceed 100 characters.")]
+        [RegularExpression(
+            @"^[A-Za-z][A-Za-z \-]*$",
+            ErrorMessage = "Please use English letters only / يرجى استخدام الحروف الإنجليزية فقط.")]
         [Display(Name = "Name (English)")]
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Specialization name (Arabic) is required.")]
         [StringLength(100, ErrorMessage = "Arabic name cannot exceed 100 characters.")]
+        [RegularExpression(
+            @"^[\u0621-\u064A\u0671-\u06D3][\u0621-\u064A\u0671-\u06D3\u064B-\u065F \-]*$",
+            ErrorMessage = "Please use Arabic letters only / يرجى استخدام الحروف العربية فقط.")]
         [Display(Name = "Name (Arabic)")]
         public string NameAr { get; set; } = string.Empty;
 

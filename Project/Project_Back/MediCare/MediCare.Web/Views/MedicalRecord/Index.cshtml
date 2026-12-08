@@ -85,16 +85,43 @@
                             <td>
                                 #@record.AppointmentId
                             </td>
+
                             <td class="text-nowrap">
-                                <a asp-controller="Prescription" asp-action="Print"
-                                   asp-route-medicalRecordId="@record.Id"
-                                   class="btn btn-sm btn-outline-primary">Prescription</a>
-                                <a asp-controller="Prescription" asp-action="DownloadPdf"
-                                   asp-route-medicalRecordId="@record.Id"
-                                   class="btn btn-sm btn-outline-secondary">PDF</a>
-                                <a asp-controller="MedicalDocuments" asp-action="Index"
-                                   asp-route-medicalRecordId="@record.Id"
-                                   class="btn btn-sm btn-outline-secondary">Documents</a>
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <a asp-controller="Prescription"
+                                       asp-action="Print"
+                                       asp-route-medicalRecordId="@record.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Prescription
+                                    </a>
+
+                                    <a asp-controller="Prescription"
+                                       asp-action="DownloadPdf"
+                                       asp-route-medicalRecordId="@record.Id"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        PDF
+                                    </a>
+
+                                    <a asp-controller="MedicalDocuments"
+                                       asp-action="Index"
+                                       asp-route-medicalRecordId="@record.Id"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        Documents
+                                    </a>
+
+                                    @if (User.IsInRole("Doctor"))
+                                    {
+                                        <a asp-controller="MedicalDocuments"
+                                           asp-action="Upload"
+                                           asp-route-medicalRecordId="@record.Id"
+                                           class="btn btn-sm btn-success">
+                                            <i class="bi bi-upload me-1"></i>
+                                            Upload File
+                                        </a>
+                                    }
+
+                                </div>
                             </td>
                         </tr>
                     }

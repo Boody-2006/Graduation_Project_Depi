@@ -1,5 +1,4 @@
-﻿
-@model MediCare.Services.ViewModels.PatientProfileVM
+﻿@model MediCare.Services.ViewModels.PatientProfileVM
 
 @{
     ViewData["Title"] = "My Profile";
@@ -126,6 +125,20 @@
                     </div>
 
                     <div class="col-md-6">
+                        <label for="patientAge"
+                               class="form-label">
+                            Age
+                        </label>
+
+                        <input id="patientAge"
+                               type="text"
+                               class="form-control"
+                               value="@(Model.Age.HasValue ? Model.Age.Value.ToString() + " years" : "Not available")"
+                               readonly />
+
+                    </div>
+
+                    <div class="col-md-6">
                         <label asp-for="BloodType"
                                class="form-label"></label>
 
@@ -201,4 +214,70 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const dobInput = document.getElementById("DateOfBirth");
+            const ageInput = document.getElementById("patientAge");
+
+            if (!dobInput || !ageInput) {
+                return;
+            }
+
+            function updateAge() {
+
+                if (!dobInput.value) {
+                    ageInput.value = "Not available";
+                    return;
+                }
+
+                const parts = dobInput.value.split("-");
+
+                if (parts.length !== 3) {
+                    ageInput.value = "Not available";
+                    return;
+                }
+
+                const year = Number(parts[0]);
+                const month = Number(parts[1]);
+                const day = Number(parts[2]);
+
+                const birthDate = new Date(year, month - 1, day);
+                const today = new Date();
+
+                if (
+                    !year ||
+                    !month ||
+                    !day ||
+                    birthDate.getFullYear() !== year ||
+                    birthDate.getMonth() !== month - 1 ||
+                    birthDate.getDate() !== day ||
+                    birthDate > today
+                ) {
+                    ageInput.value = "Not available";
+                    return;
+                }
+
+                let age = today.getFullYear() - year;
+
+                const currentMonth = today.getMonth() + 1;
+                const currentDay = today.getDate();
+
+                if (
+                    currentMonth < month ||
+                    (currentMonth === month && currentDay < day)
+                ) {
+                    age--;
+                }
+
+                ageInput.value = age + " years";
+            }
+
+            dobInput.addEventListener("input", updateAge);
+            dobInput.addEventListener("change", updateAge);
+
+            updateAge();
+        });
+    </script>
 }

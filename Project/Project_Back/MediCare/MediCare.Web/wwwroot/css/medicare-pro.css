@@ -1222,6 +1222,7 @@ a.pb.inv {
     color: #8fc5ff;
     border-color: #8fc5ff;
 }
+
 .lg svg {
     color: #155c55;
     opacity: 1;
@@ -1230,6 +1231,7 @@ a.pb.inv {
 .ft .lg svg {
     color: #ffffff;
 }
+
 .btn-link {
     color: #0756a3;
 }
@@ -1245,6 +1247,7 @@ body {
 [data-bs-theme="dark"] body {
     color: #e8f0ee;
 }
+
 a.text-decoration-none {
     color: #0756a3;
 }
@@ -1259,4 +1262,386 @@ body {
 
 [data-bs-theme="dark"] body {
     color: #e8f0ee;
+}
+/* =====================================
+   MediCare Navbar - Final Layout
+   ===================================== */
+
+.hd {
+    width: 100%;
+    padding: 8px 24px;
+    box-sizing: border-box;
+}
+
+    .hd > .hd-in {
+        width: 100%;
+        max-width: 1600px;
+        height: 72px;
+        margin: 0 auto;
+        padding: 0 12px;
+        box-sizing: border-box;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 12px;
+    }
+
+        /* 1. Logo */
+        .hd > .hd-in > .lg {
+            order: 0;
+            flex: 0 0 auto;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        /* 2. Navigation links - centered */
+        .hd > .hd-in > .nv {
+            order: 1;
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            overflow: visible;
+        }
+
+            .hd > .hd-in > .nv a {
+                flex: 0 0 auto;
+                white-space: nowrap;
+                padding: 9px 10px;
+                font-size: 16px;
+            }
+
+        /* 3. Notification bell */
+        .hd > .hd-in > .notification-area {
+            order: 2;
+            flex: 0 0 auto;
+        }
+
+        /* 4. Dark / Light button */
+        .hd > .hd-in > .theme-toggle {
+            order: 3;
+            flex: 0 0 auto;
+        }
+
+        /* 5, 6, 7. Profile, account type, logout */
+        .hd > .hd-in > .acc {
+            order: 4;
+            flex: 0 0 auto;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+    .hd .acc-hello {
+        display: inline-flex;
+        white-space: nowrap;
+    }
+
+    .hd .acc-logout {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+/* Keep all navbar elements in one row */
+@media (max-width: 1100px) {
+    .hd > .hd-in {
+        gap: 6px;
+    }
+
+        .hd > .hd-in > .nv {
+            gap: 0;
+        }
+
+            .hd > .hd-in > .nv a {
+                padding: 8px 6px;
+                font-size: 12px;
+            }
+
+    .hd .acc {
+        gap: 5px;
+    }
+
+    .hd .acc-hello {
+        font-size: 12px;
+    }
+}
+
+/* ============================================
+   MEDICARE - RESPONSIVE NAVBAR FINAL OVERRIDE
+   ============================================ */
+
+/* Desktop */
+.hd {
+    width: 100%;
+    position: relative;
+    z-index: 1000;
+    box-sizing: border-box;
+}
+
+    .hd > .hd-in {
+        position: relative;
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 12px;
+        min-height: 72px;
+    }
+
+/* Hamburger hidden on desktop */
+.nav-toggle {
+    display: none;
+}
+
+/* Desktop: make wrapper transparent to flex layout */
+.hd > .hd-in > .nav-menu {
+    display: contents;
+}
+
+/* Navigation */
+.hd > .hd-in .nv {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow: visible;
+}
+
+    .hd > .hd-in .nv a {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 9px 10px;
+        font-size: 16px;
+    }
+
+/* Desktop element ordering */
+.hd > .hd-in > .lg {
+    order: 0;
+    flex: 0 0 auto;
+}
+
+.hd > .hd-in .nv {
+    order: 1;
+}
+
+.hd > .hd-in > .notification-area {
+    order: 2;
+    flex: 0 0 auto;
+}
+
+.hd > .hd-in > .theme-toggle {
+    order: 3;
+    flex: 0 0 auto;
+}
+
+.hd > .hd-in .acc {
+    order: 4;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+
+.hd .acc-hello,
+.hd .acc-logout {
+    white-space: nowrap;
+}
+
+/* ============================================
+   TABLET AND MOBILE
+   ============================================ */
+
+@media (max-width: 900px) {
+
+    .hd {
+        padding: 8px 16px;
+    }
+
+        .hd > .hd-in {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: flex-start;
+            height: 64px;
+            min-height: 64px;
+            padding: 0;
+            gap: 10px;
+        }
+
+            /* Hamburger */
+            .hd > .hd-in > .nav-toggle {
+                display: inline-flex;
+                order: 0;
+                flex: 0 0 42px;
+                width: 42px;
+                height: 42px;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid var(--ln);
+                border-radius: 10px;
+                background: var(--cd);
+                color: var(--ink);
+                font-size: 25px;
+                cursor: pointer;
+                transition: background .2s, color .2s;
+            }
+
+    .nav-toggle:hover {
+        background: var(--ps);
+        color: var(--pr);
+    }
+
+    /* Logo */
+    .hd > .hd-in > .lg {
+        order: 1;
+        flex: 0 0 auto;
+        margin: 0;
+        white-space: nowrap;
+        font-size: 20px;
+    }
+
+    /* Notification */
+    .hd > .hd-in > .notification-area {
+        order: 2;
+        flex: 0 0 auto;
+        margin-left: auto;
+    }
+
+    /* Theme */
+    .hd > .hd-in > .theme-toggle {
+        order: 3;
+        flex: 0 0 40px;
+    }
+
+    /* Dropdown container */
+    .hd > .hd-in > .nav-menu {
+        display: none;
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        right: auto;
+        width: min(330px, calc(100vw - 32px));
+        max-height: calc(100vh - 110px);
+        overflow-y: auto;
+        box-sizing: border-box;
+        padding: 14px;
+        background: var(--cd);
+        border: 1px solid var(--ln);
+        border-radius: 16px;
+        box-shadow: var(--sh2);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        z-index: 2000;
+    }
+
+        .hd > .hd-in > .nav-menu.open {
+            display: flex;
+        }
+
+    /* Mobile navigation links */
+    .hd > .hd-in .nv {
+        order: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        width: 100%;
+        flex: none;
+        gap: 5px;
+    }
+
+        .hd > .hd-in .nv a {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            font-size: 15px;
+            white-space: normal;
+            border-radius: 9px;
+        }
+
+            .hd > .hd-in .nv a:hover,
+            .hd > .hd-in .nv a.on {
+                background: var(--ps);
+                color: var(--pr);
+            }
+
+    /* Account and logout */
+    .hd > .hd-in .nav-menu .acc {
+        order: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        flex: none;
+        gap: 10px;
+        padding-top: 12px;
+        border-top: 1px solid var(--ln);
+    }
+
+    .hd > .hd-in .nav-menu .acc-hello {
+        display: flex;
+        flex-wrap: wrap;
+        white-space: normal;
+        font-size: 14px;
+    }
+
+    .hd > .hd-in .nav-menu .acc-logout {
+        width: 100%;
+        margin: 0;
+    }
+
+        .hd > .hd-in .nav-menu .acc-logout button,
+        .hd > .hd-in .nav-menu .acc-logout input {
+            width: 100%;
+        }
+}
+
+/* ============================================
+   SMALL MOBILE SCREENS
+   ============================================ */
+
+@media (max-width: 520px) {
+
+    .hd {
+        padding: 8px 12px;
+    }
+
+        .hd > .hd-in {
+            gap: 8px;
+        }
+
+            .hd > .hd-in > .lg {
+                font-size: 18px;
+                gap: 6px;
+            }
+
+                .hd > .hd-in > .lg svg {
+                    width: 26px;
+                    height: 26px;
+                }
+
+            .hd > .hd-in > .nav-toggle {
+                width: 40px;
+                height: 40px;
+                flex-basis: 40px;
+            }
+
+            .hd > .hd-in > .theme-toggle {
+                width: 38px;
+                height: 38px;
+                flex-basis: 38px;
+            }
+
+            .hd > .hd-in > .nav-menu {
+                width: min(310px, calc(100vw - 24px));
+            }
 }

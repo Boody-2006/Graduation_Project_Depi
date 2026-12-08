@@ -1,5 +1,4 @@
-﻿
-@model List<MediCare.Services.ViewModels.PatientMedicalDocumentsVM>
+﻿@model List<MediCare.Services.ViewModels.PatientMedicalDocumentsVM>
 
 @{
     ViewData["Title"] = "My Medical Documents";
@@ -11,7 +10,7 @@
         <div>
             <h2 class="fw-bold">My Medical Documents</h2>
             <p class="text-muted mb-0">
-                View and download documents from your medical visits.
+                View your medical reports, prescriptions, and uploaded documents.
             </p>
         </div>
 
@@ -35,7 +34,7 @@
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body p-4">
 
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
                         <div>
                             <h5 class="fw-bold mb-1">
                                 Dr. @record.DoctorName
@@ -46,13 +45,97 @@
                             </span>
                         </div>
 
-                        <a asp-controller="MedicalDocuments"
-                           asp-action="Index"
-                           asp-route-medicalRecordId="@record.MedicalRecordId"
-                           class="btn btn-sm btn-outline-primary">
-                            View Visit Documents
-                        </a>
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <a asp-controller="MedicalDocuments"
+                               asp-action="Index"
+                               asp-route-medicalRecordId="@record.MedicalRecordId"
+                               class="btn btn-sm btn-outline-primary">
+                                View Visit Documents
+                            </a>
+
+                            @if (record.Medicines.Any())
+                            {
+                                <a asp-controller="Prescription"
+                                   asp-action="Print"
+                                   asp-route-medicalRecordId="@record.MedicalRecordId"
+                                   class="btn btn-sm btn-outline-success">
+                                    View Prescription
+                                </a>
+
+                                <a asp-controller="Prescription"
+                                   asp-action="DownloadPdf"
+                                   asp-route-medicalRecordId="@record.MedicalRecordId"
+                                   class="btn btn-sm btn-success">
+                                    Download Prescription PDF
+                                </a>
+                            }
+
+                        </div>
                     </div>
+
+                    <h6 class="fw-bold border-bottom pb-2">
+                        Medical Report
+                    </h6>
+
+                    <div class="mb-3">
+                        <strong>Symptoms:</strong>
+                        <p class="mt-1 mb-0" style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(record.Symptoms) ? "Not provided" : record.Symptoms)</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Diagnosis:</strong>
+                        <p class="mt-1 mb-0" style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(record.Diagnosis) ? "Not provided" : record.Diagnosis)</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <strong>Treatment Notes:</strong>
+                        <p class="mt-1 mb-0" style="white-space: pre-wrap;">@(string.IsNullOrWhiteSpace(record.TreatmentNotes) ? "No treatment notes" : record.TreatmentNotes)</p>
+                    </div>
+
+                    <h6 class="fw-bold border-bottom pb-2">
+                        Prescription / Medicines
+                    </h6>
+
+                    @if (!record.Medicines.Any())
+                    {
+                        <p class="text-muted">
+                            No medicines have been prescribed for this visit.
+                        </p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive mb-4">
+                            <table class="table table-bordered table-striped align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Medicine</th>
+                                        <th>Dosage</th>
+                                        <th>Frequency</th>
+                                        <th>Duration</th>
+                                        <th>Instructions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var medicine in record.Medicines)
+                                    {
+                                        <tr>
+                                            <td>@medicine.MedicationName</td>
+                                            <td>@medicine.Dosage</td>
+                                            <td>@medicine.Frequency</td>
+                                            <td>@medicine.Duration</td>
+                                            <td>@(string.IsNullOrWhiteSpace(medicine.Instructions) ? "—" : medicine.Instructions)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+
+                    <h6 class="fw-bold border-bottom pb-2">
+                        Uploaded Medical Documents
+                    </h6>
 
                     @if (!record.Documents.Any())
                     {

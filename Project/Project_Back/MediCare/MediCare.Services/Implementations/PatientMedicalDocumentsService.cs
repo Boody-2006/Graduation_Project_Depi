@@ -31,6 +31,8 @@ namespace MediCare.Services.Implementations
                     .ThenInclude(a => a.Doctor)
                         .ThenInclude(d => d.User)
                 .Include(r => r.MedicalDocuments)
+                .Include(r => r.Prescription)
+                    .ThenInclude(p => p!.PrescriptionItems)
                 .Where(r => r.Appointment.PatientId == patientId)
                 .OrderByDescending(r => r.Appointment.AppointmentDate)
                 .ToListAsync(cancellationToken);
@@ -40,11 +42,27 @@ namespace MediCare.Services.Implementations
                 {
                     MedicalRecordId = record.Id,
                     AppointmentId = record.AppointmentId,
-                    AppointmentDate =
-                        record.Appointment.AppointmentDate,
+                    AppointmentDate = record.Appointment.AppointmentDate,
+
                     DoctorName =
                         $"{record.Appointment.Doctor.User.FirstName} " +
                         $"{record.Appointment.Doctor.User.LastName}",
+
+                    Symptoms = record.Symptoms,
+                    Diagnosis = record.Diagnosis,
+                    TreatmentNotes = record.TreatmentNotes,
+
+                    Medicines = record.Prescription?.PrescriptionItems
+                        .Select(m => new PrescriptionItemViewModel
+                        {
+                            MedicationName = m.MedicationName,
+                            Dosage = m.Dosage,
+                            Frequency = m.Frequency,
+                            Duration = m.Duration,
+                            Instructions = m.Instructions
+                        })
+                        .ToList()
+                        ?? new List<PrescriptionItemViewModel>(),
 
                     Documents = record.MedicalDocuments
                         .OrderByDescending(d => d.UploadedAt)
